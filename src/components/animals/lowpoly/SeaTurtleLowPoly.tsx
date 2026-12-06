@@ -18,199 +18,107 @@ export interface SeaTurtleLowPolyProps extends AnimalSvgProps {
 }
 
 const HIND_FLIPPERS: Facet[] = [
-  {
-    points: '250,168 214,128 180,110 192,148 232,192',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
-  {
-    points: '214,128 180,110 198,154 192,148',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '250,168 232,192 218,160 236,145',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
-  {
-    points: '256,326 224,368 186,396 198,360 234,308',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
-  {
-    points: '224,368 186,396 176,390 200,354',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '256,326 238,302 222,342 234,308',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
+  // Aleta trasera superior (iluminada)
+  { points: '181,214 196,188 146,194', fill: ANIMAL_COLORS.mintShadow },
+  { points: '196,188 164,158 146,194', fill: ANIMAL_COLORS.mintDeep },
+  { points: '146,194 164,158 126,148', fill: ANIMAL_COLORS.mint },
+  { points: '146,194 126,148 112,174', fill: ANIMAL_COLORS.petrol },
+  // Aleta trasera inferior (sombra)
+  { points: '181,266 196,292 146,286', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '196,292 164,322 146,286', fill: ANIMAL_COLORS.petrol },
+  { points: '146,286 164,322 126,332', fill: ANIMAL_COLORS.mintShadow },
+  { points: '146,286 126,332 112,306', fill: ANIMAL_COLORS.petrolDeep },
 ]
 
 const FRONT_FLIPPERS: Facet[] = [
-  {
-    points: '438,190 498,146 558,102 586,96 548,154 492,204 452,210',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
-  {
-    points: '438,190 498,146 492,204 452,210',
-    fill: ANIMAL_COLORS.mintDeep,
-  },
-  {
-    points: '498,146 558,102 562,148 492,204',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '558,102 586,96 548,154 562,148',
-    fill: ANIMAL_COLORS.mint,
-  },
-  {
-    points: '586,96 570,140 548,154',
-    fill: ANIMAL_COLORS.ultraviolet,
-    fillOpacity: 0.58,
-  },
-  {
-    points: '444,294 502,334 564,388 588,392 550,340 494,296 458,278',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
-  {
-    points: '444,294 494,296 502,334',
-    fill: ANIMAL_COLORS.mintDeep,
-  },
-  {
-    points: '502,334 564,388 588,392 550,340',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '564,388 588,392 570,366',
-    fill: ANIMAL_COLORS.mint,
-  },
-  {
-    points: '444,294 458,278 494,296',
-    fill: ANIMAL_COLORS.ultraviolet,
-    fillOpacity: 0.5,
-  },
+  // Aleta frontal superior (iluminada, barrido hidrodinámico)
+  { points: '424,204 452,162 420,148', fill: ANIMAL_COLORS.mint },
+  { points: '424,204 420,148 396,162', fill: ANIMAL_COLORS.mintDeep },
+  { points: '396,162 420,148 396,126', fill: ANIMAL_COLORS.petrol },
+  { points: '420,148 452,162 446,114', fill: ANIMAL_COLORS.mintDeep },
+  { points: '420,148 446,114 412,104', fill: ANIMAL_COLORS.mint },
+  { points: '396,126 420,148 412,104', fill: ANIMAL_COLORS.mintShadow },
+  { points: '396,126 412,104 380,92', fill: ANIMAL_COLORS.petrol },
+  { points: '412,104 446,114 412,74', fill: ANIMAL_COLORS.ultraviolet },
+  { points: '380,92 412,104 412,74', fill: ANIMAL_COLORS.mintDeep },
+  { points: '380,92 412,74 360,56', fill: ANIMAL_COLORS.mint },
+  // Aleta frontal inferior (sombra)
+  { points: '424,276 452,318 420,332', fill: ANIMAL_COLORS.mintDeep },
+  { points: '424,276 420,332 396,318', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '396,318 420,332 396,354', fill: ANIMAL_COLORS.petrol },
+  { points: '420,332 452,318 446,366', fill: ANIMAL_COLORS.mintShadow },
+  { points: '420,332 446,366 412,376', fill: ANIMAL_COLORS.petrol },
+  { points: '396,354 420,332 412,376', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '396,354 412,376 380,388', fill: ANIMAL_COLORS.mintShadow },
+  { points: '412,376 446,366 412,406', fill: ANIMAL_COLORS.ultravioletDeep },
+  { points: '380,388 412,376 412,406', fill: ANIMAL_COLORS.petrol },
+  { points: '380,388 412,406 360,424', fill: ANIMAL_COLORS.mintDeep },
 ]
 
 const TAIL: Facet[] = [
-  { points: '218,242 186,238 204,258', fill: ANIMAL_COLORS.petrolDeep },
-  { points: '218,242 204,258 228,258', fill: ANIMAL_COLORS.mintShadow },
-]
-
-const SHELL_RIM: Facet[] = [
-  {
-    points:
-      '204,242 226,186 270,148 324,130 380,140 426,174 452,222 454,272 428,316 384,348 330,358 276,346 232,312',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '230,264 250,300 232,312 222,280',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
-  {
-    points: '438,272 454,272 428,316 414,310',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
-  {
-    points: '426,174 452,222 436,228 402,190',
-    fill: ANIMAL_COLORS.petrol,
-  },
+  { points: '172,230 166,240 134,240', fill: ANIMAL_COLORS.mintShadow },
+  { points: '166,240 172,250 134,240', fill: ANIMAL_COLORS.petrolDeep },
 ]
 
 const SHELL_FACETS: Facet[] = [
-  {
-    points: '228,242 246,194 284,162 326,148 372,158 412,186 436,228 438,272 414,310 372,336 330,344 288,332 250,300 230,264',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
-  {
-    points: '252,196 306,158 305,204 264,222',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '306,158 348,166 340,210 305,204',
-    fill: ANIMAL_COLORS.mintDeep,
-  },
-  {
-    points: '348,166 402,190 390,226 340,210',
-    fill: ANIMAL_COLORS.mint,
-  },
-  {
-    points: '318,140 350,148 344,176 320,170',
-    fill: ANIMAL_COLORS.ultraviolet,
-    fillOpacity: 0.62,
-  },
-  {
-    points: '264,222 305,204 312,254 262,256',
-    fill: ANIMAL_COLORS.mint,
-  },
-  {
-    points: '305,204 340,210 348,258 312,254',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
-  {
-    points: '340,210 390,226 388,268 348,258',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '312,254 348,258 340,280 314,272',
-    fill: ANIMAL_COLORS.ultraviolet,
-    fillOpacity: 0.36,
-  },
-  {
-    points: '262,256 312,254 314,300 270,292',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '312,254 348,258 344,306 314,300',
-    fill: ANIMAL_COLORS.mintDeep,
-  },
-  {
-    points: '348,258 388,268 380,308 344,306',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
-  {
-    points: '270,292 314,300 330,336 288,330',
-    fill: ANIMAL_COLORS.mintDeep,
-  },
-  {
-    points: '344,306 380,308 372,334 330,336',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '226,186 270,148 252,196 230,240',
-    fill: ANIMAL_COLORS.mintShadow,
-  },
+  // Caparazón — banda interior superior (cresta dorsal iluminada)
+  { points: '166,240 220,206 226,240', fill: ANIMAL_COLORS.mintShadow },
+  { points: '226,240 220,206 282,188', fill: ANIMAL_COLORS.mintDeep },
+  { points: '226,240 282,188 288,240', fill: ANIMAL_COLORS.mint },
+  { points: '288,240 282,188 348,186', fill: ANIMAL_COLORS.mintDeep },
+  { points: '288,240 348,186 352,240', fill: ANIMAL_COLORS.mint },
+  { points: '352,240 348,186 396,206', fill: ANIMAL_COLORS.ultraviolet },
+  { points: '352,240 396,206 418,240', fill: ANIMAL_COLORS.mintDeep },
+  // Caparazón — banda exterior superior (borde marginal iluminado)
+  { points: '166,240 196,188 220,206', fill: ANIMAL_COLORS.petrol },
+  { points: '220,206 196,188 258,152', fill: ANIMAL_COLORS.mintDeep },
+  { points: '220,206 258,152 282,188', fill: ANIMAL_COLORS.mintShadow },
+  { points: '282,188 258,152 334,140', fill: ANIMAL_COLORS.mint },
+  { points: '282,188 334,140 348,186', fill: ANIMAL_COLORS.mintShadow },
+  { points: '348,186 334,140 396,162', fill: ANIMAL_COLORS.mint },
+  { points: '348,186 396,162 396,206', fill: ANIMAL_COLORS.mintDeep },
+  { points: '396,206 396,162 424,204', fill: ANIMAL_COLORS.ultravioletDeep },
+  { points: '396,206 424,204 418,240', fill: ANIMAL_COLORS.petrol },
+  // Caparazón — banda interior inferior (cresta dorsal en sombra)
+  { points: '166,240 226,240 220,274', fill: ANIMAL_COLORS.petrol },
+  { points: '226,240 282,292 220,274', fill: ANIMAL_COLORS.mintShadow },
+  { points: '226,240 288,240 282,292', fill: ANIMAL_COLORS.petrol },
+  { points: '288,240 348,294 282,292', fill: ANIMAL_COLORS.mintDeep },
+  { points: '288,240 352,240 348,294', fill: ANIMAL_COLORS.mintShadow },
+  { points: '352,240 396,274 348,294', fill: ANIMAL_COLORS.ultravioletDeep },
+  { points: '352,240 418,240 396,274', fill: ANIMAL_COLORS.petrol },
+  // Caparazón — banda exterior inferior (borde marginal en sombra)
+  { points: '166,240 220,274 196,292', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '220,274 258,328 196,292', fill: ANIMAL_COLORS.petrol },
+  { points: '220,274 282,292 258,328', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '282,292 334,340 258,328', fill: ANIMAL_COLORS.mintShadow },
+  { points: '282,292 348,294 334,340', fill: ANIMAL_COLORS.petrol },
+  { points: '348,294 396,318 334,340', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '348,294 396,274 396,318', fill: ANIMAL_COLORS.mintShadow },
+  { points: '396,274 424,276 396,318', fill: ANIMAL_COLORS.petrol },
+  { points: '396,274 418,240 424,276', fill: ANIMAL_COLORS.petrolDeep },
 ]
 
 const HEAD: Facet[] = [
-  {
-    points: '446,222 476,212 492,224 486,256 454,258',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
-  {
-    points: '484,214 520,204 556,220 570,244 544,266 502,260 486,248',
-    fill: ANIMAL_COLORS.mintDeep,
-  },
-  {
-    points: '484,214 520,204 544,226 504,232',
-    fill: ANIMAL_COLORS.mint,
-  },
-  {
-    points: '486,248 504,232 544,226 544,266 502,260',
-    fill: ANIMAL_COLORS.petrol,
-  },
-  {
-    points: '544,226 570,244 544,266 536,248',
-    fill: ANIMAL_COLORS.ultraviolet,
-    fillOpacity: 0.52,
-  },
-  {
-    points: '514,228 526,226 530,238 520,244 511,237',
-    fill: ANIMAL_COLORS.petrolDeep,
-  },
-  { points: '522,231 527,233 522,236', fill: ANIMAL_COLORS.white },
-  {
-    points: '502,208 520,204 518,218 504,220',
-    fill: ANIMAL_COLORS.ultraviolet,
-    fillOpacity: 0.42,
-  },
+  // Cuello y cráneo superior (iluminado)
+  { points: '418,240 421,222 452,240', fill: ANIMAL_COLORS.petrol },
+  { points: '421,222 450,218 452,240', fill: ANIMAL_COLORS.mintShadow },
+  { points: '452,240 450,218 480,209', fill: ANIMAL_COLORS.mintDeep },
+  { points: '452,240 480,209 488,240', fill: ANIMAL_COLORS.mint },
+  { points: '488,240 480,209 512,220', fill: ANIMAL_COLORS.mintDeep },
+  { points: '488,240 512,220 536,240', fill: ANIMAL_COLORS.mint },
+  // Cuello y cráneo inferior (sombra)
+  { points: '418,240 452,240 421,258', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '421,258 452,240 450,262', fill: ANIMAL_COLORS.petrol },
+  { points: '452,240 480,271 450,262', fill: ANIMAL_COLORS.petrolDeep },
+  { points: '452,240 488,240 480,271', fill: ANIMAL_COLORS.mintShadow },
+  { points: '488,240 512,260 480,271', fill: ANIMAL_COLORS.petrol },
+  { points: '488,240 536,240 512,260', fill: ANIMAL_COLORS.mintDeep },
+  // Ojos geométricos
+  { points: '490,218 505,221 497,227', fill: ANIMAL_COLORS.obsidian },
+  { points: '497,220 503,222 498,224', fill: ANIMAL_COLORS.white },
+  { points: '490,262 505,259 497,253', fill: ANIMAL_COLORS.obsidian },
+  { points: '497,260 503,258 498,256', fill: ANIMAL_COLORS.white },
 ]
 
 function Facets({ facets }: { facets: Facet[] }) {
@@ -222,6 +130,9 @@ function Facets({ facets }: { facets: Facet[] }) {
           points={facet.points}
           fill={facet.fill}
           fillOpacity={facet.fillOpacity}
+          stroke={facet.fill}
+          strokeWidth="0.75"
+          strokeLinejoin="round"
           opacity={0}
           data-assemble="true"
         />
@@ -261,7 +172,7 @@ export function SeaTurtleLowPoly({
 
     animationRef.current = staggerPolygons(polygons, {
       duration: 1600,
-      stagger: 20,
+      stagger: 12,
       from: 'center',
       scaleFrom: 0.42,
       ease: spring({ stiffness: 115, damping: 14, mass: 1 }),
@@ -296,7 +207,6 @@ export function SeaTurtleLowPoly({
         <Facets facets={TAIL} />
       </g>
       <g data-part="shell">
-        <Facets facets={SHELL_RIM} />
         <Facets facets={SHELL_FACETS} />
       </g>
       <g data-part="head">

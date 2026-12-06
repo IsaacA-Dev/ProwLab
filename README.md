@@ -72,7 +72,7 @@ Todos respetan `prefers-reduced-motion`; los enlaces de navegación compensan la
 
 | Componente | Técnica | Reveal |
 | --- | --- | --- |
-| `SeaTurtleLowPoly` | 45 polígonos + spring | al cargar, reensamblable con click |
+| `SeaTurtleLowPoly` | 78 polígonos + spring | al cargar, reensamblable con click |
 | `ChameleonLowPoly` | Low-Poly + camuflaje | IntersectionObserver + hover/focus |
 | `ViperLineArt` | trazo continuo violeta | IntersectionObserver |
 | `GeckoLineArt` | line-art + motion path | IntersectionObserver; pulso por paso |

@@ -114,7 +114,7 @@ export function HeroSection() {
                     />
                     Click para reensamblar
                   </span>
-                  <span className="text-pure-white/35">45 polígonos / física spring</span>
+                  <span className="text-pure-white/35">78 polígonos / física spring</span>
                 </div>
               </button>
             </div>

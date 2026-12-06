@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #070b09;
+  --color-ink-900: #0b110e;
+  --color-ink-800: #111a15;
+  --color-moss-700: #1a2b23;
+  --color-bone-50: #f4f1e8;
+  --color-bone-200: #d8d3c4;
+  --color-fog-400: #93a399;
+  --color-acid-300: #c9f77a;
+  --color-acid-400: #b6e85f;
+  --color-amber-400: #f0b35b;
+
+  --font-sans: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Avenir Next Condensed", "Avenir Next", "Helvetica Neue", sans-serif;
+  --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    margin: 0;
+    background-color: var(--color-ink-950);
+    color: var(--color-bone-50);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-acid-300);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-acid-300);
+    outline-offset: 3px;
+  }
+
+  /* Las animaciones de Anime.js escalan polígonos desde su propio centro. */
+  [data-animal] polygon {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Mantiene el grosor del Line-Art al escalar el SVG contenedor. */
+  [data-lineart] path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+/* Retícula técnica del scaffold. Es CSS puro, no una imagen. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(244 241 232 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(244 241 232 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

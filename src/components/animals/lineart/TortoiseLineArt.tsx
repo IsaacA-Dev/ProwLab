@@ -20,6 +20,8 @@ export interface TortoiseLineArtProps extends AnimalSvgProps {
   activePlate?: number
   /** Cambia el número para volver a dibujar el caparazón. */
   drawKey?: number
+  /** Permite iluminar una placa con clic o teclado. */
+  onPlateSelect?: (index: number) => void
 }
 
 /**
@@ -33,6 +35,7 @@ export function TortoiseLineArt({
   className,
   activePlate = 0,
   drawKey = 0,
+  onPlateSelect,
   ...props
 }: TortoiseLineArtProps) {
   const svgRef = useRef<SVGSVGElement>(null)
@@ -147,6 +150,20 @@ export function TortoiseLineArt({
             strokeWidth="2.4"
             data-segment={index}
             data-draw="true"
+            role={onPlateSelect ? 'button' : undefined}
+            tabIndex={onPlateSelect ? 0 : undefined}
+            aria-label={onPlateSelect ? `Iluminar placa ${index + 1}` : undefined}
+            onClick={onPlateSelect ? () => onPlateSelect(index) : undefined}
+            onKeyDown={
+              onPlateSelect
+                ? (event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return
+                    event.preventDefault()
+                    onPlateSelect(index)
+                  }
+                : undefined
+            }
+            style={{ cursor: onPlateSelect ? 'pointer' : undefined }}
           />
         ))}
 

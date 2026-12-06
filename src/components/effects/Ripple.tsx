@@ -14,6 +14,8 @@ export type RippleColor = keyof typeof RIPPLE_COLORS
 
 export interface RippleProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rippleColor?: RippleColor
+  /** Quita el estilo de tarjeta para integrar el efecto en filas o pasos. */
+  unstyled?: boolean
 }
 
 /**
@@ -26,6 +28,7 @@ export function Ripple({
   children,
   className,
   rippleColor = 'purple',
+  unstyled = false,
   disabled,
   onPointerDown,
   onKeyDown,
@@ -100,7 +103,10 @@ export function Ripple({
       type="button"
       disabled={disabled}
       className={cn(
-        'group relative isolate inline-flex min-h-14 w-full items-center justify-center overflow-hidden rounded-2xl border border-pure-white/15 bg-petrol-green/40 px-6 py-3 text-sm font-semibold text-pure-white transition-[background-color,border-color,transform] duration-300 select-none hover:border-neon-mint/50 hover:bg-petrol-green/60 active:scale-[0.995] disabled:pointer-events-none disabled:opacity-50',
+        'group relative isolate inline-flex min-h-14 w-full items-center justify-center overflow-hidden text-sm font-semibold text-pure-white transition-[background-color,border-color,transform] duration-300 select-none disabled:pointer-events-none disabled:opacity-50',
+        unstyled
+          ? 'bg-transparent p-0 text-left'
+          : 'rounded-2xl border border-pure-white/15 bg-petrol-green/40 px-6 py-3 hover:border-neon-mint/50 hover:bg-petrol-green/60 active:scale-[0.995]',
         className,
       )}
       onPointerDown={handlePointerDown}
@@ -113,7 +119,14 @@ export function Ripple({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
       />
-      <span className="relative z-10 flex items-center justify-center gap-2">{children}</span>
+      <span
+        className={cn(
+          'relative z-10 flex items-center justify-center gap-2',
+          unstyled && 'w-full',
+        )}
+      >
+        {children}
+      </span>
     </button>
   )
 }

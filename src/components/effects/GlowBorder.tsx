@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { CSSProperties, HTMLAttributes, PointerEvent } from 'react'
 import { prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
@@ -13,11 +14,14 @@ export interface GlowBorderProps extends HTMLAttributes<HTMLDivElement> {
   glowColor?: GlowColor
 }
 
+type Point = { x: number; y: number }
+
 /**
  * Glow Border · tarjeta con borde y aura que siguen el cursor.
  *
- * Las coordenadas se escriben como CSS custom properties para no re-renderizar
- * React en cada movimiento. Con reduced-motion el glow queda centrado.
+ * Las coordenadas se interpolan en un rAF y se escriben como CSS custom
+ * properties, sin re-renderizar React. En táctil y reduced motion el glow
+ * queda centrado y visible, de modo que la tarjeta nunca se vea apagada.
  */
 export function GlowBorder({
   children,
@@ -25,74 +29,151 @@ export function GlowBorder({
   glowColor = 'mint',
   onPointerMove,
   onPointerLeave,
+  onPointerDown,
+  onPointerUp,
   style,
   ...props
 }: GlowBorderProps) {
+  const surfaceRef = useRef<HTMLDivElement>(null)
+  const target = useRef<Point>({ x: 0, y: 0 })
+  const current = useRef<Point>({ x: 0, y: 0 })
+  const frame = useRef(0)
+
+  const write = (point: Point) => {
+    const node = surfaceRef.current
+    if (!node) return
+    node.style.setProperty('--mouse-x', `${point.x.toFixed(2)}px`)
+    node.style.setProperty('--mouse-y', `${point.y.toFixed(2)}px`)
+  }
+
+  const stop = () => {
+    if (frame.current) {
+      window.cancelAnimationFrame(frame.current)
+      frame.current = 0
+    }
+  }
+
+  const tick = () => {
+    const dx = target.current.x - current.current.x
+    const dy = target.current.y - current.current.y
+    current.current = {
+      x: current.current.x + dx * 0.2,
+      y: current.current.y + dy * 0.2,
+    }
+    write(current.current)
+
+    if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+      frame.current = window.requestAnimationFrame(tick)
+    } else {
+      current.current = { ...target.current }
+      write(current.current)
+      frame.current = 0
+    }
+  }
+
+  const animateTo = (point: Point) => {
+    target.current = point
+    if (!frame.current) frame.current = window.requestAnimationFrame(tick)
+  }
+
+  const pointFromEvent = (event: PointerEvent<HTMLDivElement>): Point => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return {
+      x: Math.min(Math.max(event.clientX - rect.left, 0), rect.width),
+      y: Math.min(Math.max(event.clientY - rect.top, 0), rect.height),
+    }
+  }
+
+  const centerOf = (node: HTMLElement): Point => ({
+    x: node.clientWidth / 2,
+    y: node.clientHeight / 2,
+  })
+
+  useEffect(() => {
+    const node = surfaceRef.current
+    if (!node) return
+
+    const center = centerOf(node)
+    current.current = center
+    target.current = center
+    write(center)
+
+    return () => stop()
+  }, [])
+
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     onPointerMove?.(event)
-    if (prefersReducedMotion()) return
-
-    const target = event.currentTarget
-    const rect = target.getBoundingClientRect()
-    target.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`)
-    target.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`)
+    if (event.pointerType === 'touch' || prefersReducedMotion()) return
+    animateTo(pointFromEvent(event))
   }
 
   const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     onPointerLeave?.(event)
-    event.currentTarget.style.setProperty('--mouse-x', '50%')
-    event.currentTarget.style.setProperty('--mouse-y', '50%')
+    const node = surfaceRef.current
+    if (!node || prefersReducedMotion()) return
+    animateTo(centerOf(node))
+  }
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerDown?.(event)
+    if (prefersReducedMotion()) return
+    animateTo(pointFromEvent(event))
+  }
+
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerUp?.(event)
+    if (event.pointerType !== 'touch' || prefersReducedMotion()) return
+    const node = surfaceRef.current
+    if (!node) return
+    animateTo(centerOf(node))
   }
 
   const cssVariables = {
     '--glow-color': GLOW_COLORS[glowColor],
+    '--mouse-x': '50%',
+    '--mouse-y': '50%',
     ...style,
   } as CSSProperties
 
   return (
     <div
       {...props}
+      ref={surfaceRef}
       className={cn(
-        'group relative h-full overflow-hidden rounded-3xl bg-pure-white/[0.08] p-px',
+        'glow-border group relative h-full overflow-hidden rounded-3xl bg-pure-white/[0.08] p-px transition-transform duration-300 hover:-translate-y-0.5 focus-within:-translate-y-0.5',
         className,
       )}
       style={cssVariables}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
       data-effect="glow-border"
       data-glow={glowColor}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
-        style={{
-          background:
-            'radial-gradient(170px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--glow-color), transparent 70%), radial-gradient(420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), color-mix(in srgb, var(--glow-color) 60%, transparent), transparent 78%)',
-        }}
+        className="glow-border__edge pointer-events-none absolute inset-0 rounded-[inherit]"
       />
 
       <div
         className="relative h-full overflow-hidden rounded-[inherit]"
         style={{
           backgroundColor:
-            'color-mix(in oklab, var(--color-petrol-green) 38%, var(--color-obsidian))',
+            'color-mix(in oklab, var(--color-petrol-green) 34%, var(--color-obsidian))',
         }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100"
-          style={{
-            background:
-              'radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), color-mix(in srgb, var(--glow-color) 17%, transparent), transparent 72%)',
-          }}
+          className="glow-border__aura pointer-events-none absolute inset-0"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow-color) 55%, transparent), transparent)',
-          }}
+          className="glow-border__hairline pointer-events-none absolute inset-x-0 top-0 h-px"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-pure-white/10 to-transparent"
         />
         <div className="relative z-10 h-full">{children}</div>
       </div>

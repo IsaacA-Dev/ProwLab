@@ -2,7 +2,7 @@
   "name": "prowlab",
   "private": true,
   "version": "0.1.0",
-  "description": "Catálogo experimental de fauna SVG, animaciones y micro-interacciones.",
+  "description": "Laboratorio editorial de siluetas PhyloPic y micro-interacciones Anime.js 5.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

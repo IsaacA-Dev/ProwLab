@@ -1,19 +1,9 @@
-export { ChameleonLowPoly } from './lowpoly/ChameleonLowPoly'
-export { SeaTurtleLowPoly } from './lowpoly/SeaTurtleLowPoly'
-export { GeckoLineArt } from './lineart/GeckoLineArt'
-export { TortoiseLineArt } from './lineart/TortoiseLineArt'
-export { ViperLineArt } from './lineart/ViperLineArt'
 export { PhyloPicSilhouette } from './phylopic/PhyloPicSilhouette'
-
-export { ANIMAL_COLORS } from './palette'
-export { ANIMAL_VIEWBOX } from './types'
 export { PHYLOPIC_ASSETS, getPhyloPicAsset, phyloPicAssetUrl } from './phylopic/manifest'
 
-export type { ChameleonLowPolyProps } from './lowpoly/ChameleonLowPoly'
-export type { SeaTurtleLowPolyProps } from './lowpoly/SeaTurtleLowPoly'
-export type { GeckoLineArtProps } from './lineart/GeckoLineArt'
-export type { TortoiseLineArtProps } from './lineart/TortoiseLineArt'
-export type { ViperLineArtProps } from './lineart/ViperLineArt'
-export type { PhyloPicSilhouetteProps, PhyloPicSource } from './phylopic/PhyloPicSilhouette'
+export type {
+  PhyloPicSilhouetteProps,
+  SilhouetteTone,
+  SilhouetteVariant,
+} from './phylopic/PhyloPicSilhouette'
 export type { PhyloPicAsset, PhyloPicLicense } from './phylopic/manifest'
-export type { AnimalSvgProps, AnimalTechnique, AnimatedAnimalProps } from './types'

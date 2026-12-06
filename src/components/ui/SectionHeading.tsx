@@ -30,17 +30,25 @@ export function SectionHeading({
       )}
     >
       {eyebrow ? (
-        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-neon-mint">
-          {eyebrow}
-        </p>
+        <div
+          className={cn(
+            'flex items-center gap-3',
+            align === 'center' && 'justify-center',
+          )}
+        >
+          <span aria-hidden="true" className="h-px w-8 bg-neon-mint/55" />
+          <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-neon-mint">
+            {eyebrow}
+          </p>
+        </div>
       ) : null}
       <h2
         id={id}
         className={cn(
-          'font-display font-semibold tracking-[-0.05em] text-pure-white text-balance',
+          'font-display font-semibold tracking-[-0.038em] text-pure-white text-balance',
           size === 'compact'
-            ? 'mt-3 text-3xl leading-[1.03] sm:text-4xl'
-            : 'mt-4 text-4xl leading-[1.01] sm:text-5xl lg:text-6xl',
+            ? 'mt-3 text-3xl leading-[1.02] sm:text-4xl'
+            : 'mt-4 text-[clamp(2.1rem,4.6vw,4.25rem)] leading-[0.98]',
         )}
       >
         {title}

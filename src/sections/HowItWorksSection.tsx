@@ -1,26 +1,28 @@
 import { useState } from 'react'
-import { GeckoLineArt } from '../components/animals'
+import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
 import { Ripple } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
-import { SpecimenPlaceholder, SpecimenStage } from '../components/ui/SpecimenStage'
+import { SpecimenStage } from '../components/ui/SpecimenStage'
 import { useInView } from '../hooks/useInView'
 import { cn } from '../lib/cn'
 
+const GECKO = PHYLOPIC_ASSETS[3]
+
 const STEPS = [
   {
-    title: 'Geometría SVG',
+    title: 'Curaduría anatómica',
     description:
-      'Diseñamos reptiles en Low-Poly (<polygon>), Line-Art (<path>) y siluetas anatómicas curadas de PhyloPic.',
+      'Elegimos siluetas PhyloPic con vector SVG y licencia abierta. Cada una se registra con UUID, autor, fuente y licencia.',
   },
   {
-    title: 'Coreografía con Anime.js',
+    title: 'Dirección de arte vectorial',
     description:
-      'Conectamos helpers tipados para line-drawing, stagger de polígonos y morphing con física spring.',
+      'Duotono, luz y escala editorial sobre la anatomía real. Capas enmascaradas, sin inyectar markup remoto.',
   },
   {
-    title: 'Zero-Raster CI/CD',
+    title: 'Coreografía Anime.js 5',
     description:
-      'Un script automatizado verifica que no exista ningún archivo raster antes de compilar y desplegar en GitHub Pages.',
+      'Reveal por clip-path, paralaje contenido y micro-interacciones que se apagan con reduced motion.',
   },
 ] as const
 
@@ -38,13 +40,14 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-title"
-      className="scroll-mt-32 md:scroll-mt-24 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeading
           id="how-it-works-title"
           eyebrow="03 // ARQUITECTURA"
-          title="Del trazo al despliegue en tres pasos."
+          title="Del vector al despliegue en tres pasos."
+          description="Un pipeline corto y auditable: fauna real, dirección de arte propia y movimiento escrito a mano."
           className="max-w-3xl"
         />
 
@@ -52,24 +55,42 @@ export function HowItWorksSection() {
           <div className="lg:order-2">
             <SpecimenStage
               label="Espécimen 04 / Gekko gecko"
-              meta="Line-Art · motion path"
+              meta="PhyloPic · pulso por paso"
+              figure="FIG. 04"
             >
-              <div ref={artRef} className="aspect-[4/3] w-full">
-                {inView ? (
-                  <GeckoLineArt className="h-full w-full" pulseKey={pulseKey} />
-                ) : (
-                  <SpecimenPlaceholder
-                    fill
-                    label="IntersectionObserver / ruta de pulso"
-                    className="border-0 bg-transparent"
-                  />
-                )}
+              <div ref={artRef} className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
+                >
+                  Gekkonidae / 13°S
+                </span>
+                <PhyloPicSilhouette
+                  asset={GECKO}
+                  alt=""
+                  tone="mint"
+                  variant="duotone"
+                  reveal={inView}
+                  pulseKey={pulseKey}
+                  interactive
+                  ghost
+                  parallax={10}
+                  stageClassName="aspect-[4/3]"
+                />
+                <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
+                  <span className="text-pure-white/45">Gekko gecko</span>
+                  <span className="text-neon-mint/70">Gekkonidae</span>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-pure-white/10 pt-3 font-mono text-[8px] uppercase tracking-[0.14em]">
+                <span className="text-pure-white/35">Birgit Szabo / CC0</span>
+                <span className="text-neon-mint/70">Motion path</span>
               </div>
             </SpecimenStage>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/35">
               <span>
-                Paso activo <span className="text-neon-mint">0{activeStep + 1}</span>
+                Paso activo <span className="text-neon-mint">0{activeStep + 1}</span> / 03
               </span>
               <span className="inline-flex items-center gap-2">
                 <span
@@ -92,7 +113,7 @@ export function HowItWorksSection() {
                   aria-pressed={active}
                   onClick={() => selectStep(index)}
                   className={cn(
-                    'rounded-2xl border px-4 py-4 text-left transition-colors duration-300 sm:px-5',
+                    'rounded-2xl border px-4 py-4 text-left transition-[border-color,background-color,transform] duration-300 active:scale-[0.995] sm:px-5',
                     active
                       ? 'border-neon-mint/40 bg-neon-mint/[0.055]'
                       : 'border-pure-white/10 bg-obsidian/40 hover:border-pure-white/25 hover:bg-petrol-green/20',
@@ -101,7 +122,7 @@ export function HowItWorksSection() {
                   <span className="flex w-full items-start gap-4">
                     <span
                       className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-full border font-mono text-[9px]',
+                        'flex size-9 shrink-0 items-center justify-center rounded-full border font-mono text-[9px] transition-colors duration-300',
                         active
                           ? 'border-neon-mint bg-neon-mint text-obsidian'
                           : 'border-pure-white/15 text-pure-white/45',

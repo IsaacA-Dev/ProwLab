@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { SeaTurtleLowPoly } from '../components/animals'
-import { SEA_TURTLE_POLYGON_COUNT } from '../components/animals/lowpoly/seaTurtleMesh'
+import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
 import { LiquidFill } from '../components/effects'
+import { SpecimenStage } from '../components/ui/SpecimenStage'
+import { useInView } from '../hooks/useInView'
 import { scrollToSection } from '../lib/scrollToSection'
 
 const REPO_URL = 'https://github.com/IsaacA-Dev/ProwLab'
+const TURTLE = PHYLOPIC_ASSETS[0]
 
 export function HeroSection() {
-  const [assemblyKey, setAssemblyKey] = useState(0)
+  const [artKey, setArtKey] = useState(0)
+  const { ref: artRef, inView } = useInView<HTMLDivElement>()
 
   const explore = () => scrollToSection('social-proof')
 
@@ -15,35 +18,45 @@ export function HeroSection() {
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="relative scroll-mt-32 md:scroll-mt-24 overflow-hidden border-b border-pure-white/10 pt-32 pb-14 sm:pt-36 lg:pt-40 lg:pb-20"
+      className="relative scroll-mt-32 overflow-hidden border-b border-pure-white/10 pt-36 pb-14 sm:pt-40 lg:pb-20 md:scroll-mt-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-[8%] size-[38rem] rounded-full bg-neon-mint/[0.055] blur-[170px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[42%] -left-40 size-[30rem] rounded-full bg-ultraviolet/[0.06] blur-[160px]"
+      />
+
+      <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
           <div className="max-w-2xl">
-            <p className="font-mono text-[10px] uppercase leading-5 tracking-[0.24em] text-neon-mint">
-              PROWLAB · BY PROW_AG · 100% SVG / 0% RASTER
-            </p>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em]">
+              <span aria-hidden="true" className="h-px w-8 bg-neon-mint/60" />
+              <span className="text-neon-mint">ProwLab</span>
+              <span className="text-pure-white/25">/</span>
+              <span className="text-pure-white/40">100% SVG · 0% raster</span>
+            </div>
 
             <h1
               id="hero-title"
-              className="mt-6 font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.9] font-semibold tracking-[-0.06em] text-balance"
+              className="mt-7 font-display text-[clamp(2.9rem,6.6vw,6rem)] leading-[0.88] font-semibold tracking-[-0.04em] text-balance"
             >
               Código con{' '}
-              <span className="text-neon-mint">sangre fría.</span>{' '}
+              <span className="text-neon-mint">sangre fría.</span>
               <br />
-              Animaciones{' '}
-              <span className="bg-gradient-to-r from-pure-white via-pure-white to-ultraviolet bg-clip-text text-transparent">
-                vivas.
-              </span>
+              Diseño con{' '}
+              <span className="text-ultraviolet">instinto.</span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-7 text-pure-white/60 sm:text-lg sm:leading-8">
-              Un laboratorio interactivo donde la geometría vectorial, los reptiles y anime.js
-              se encuentran. Sin imágenes PNG, sin fotos pesadas: solo polígonos, trazos y
-              micro-interacciones experimentales.
+            <p className="mt-7 max-w-xl text-base leading-7 text-pure-white/60 sm:text-lg sm:leading-8">
+              Un laboratorio de diseño e ingeniería donde ocho siluetas anatómicas de
+              PhyloPic se mueven con micro-interacciones de Anime.js 5. Sin fotos pesadas:
+              SVG, tipografía y física.
             </p>
 
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <LiquidFill onClick={explore} className="w-full sm:w-auto">
                 Explorar el laboratorio
               </LiquidFill>
@@ -51,83 +64,121 @@ export function HeroSection() {
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-pure-white/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-pure-white/65 transition-colors duration-200 hover:border-pure-white/30 hover:text-pure-white"
+                className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-pure-white/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-pure-white/65 transition-colors duration-300 hover:border-pure-white/30 hover:text-pure-white"
               >
-                Ver repositorio en GitHub
-                <span aria-hidden="true">→</span>
+                Ver el código
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                >
+                  ↗
+                </span>
               </a>
             </div>
 
-            <div className="mt-9 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/35">
-              <span>05 reptiles propios</span>
-              <span className="text-neon-mint/60">+</span>
-              <span>04 siluetas PhyloPic</span>
-              <span className="text-neon-mint/60">+</span>
-              <span>05 efectos</span>
-            </div>
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-pure-white/10 pt-4 font-mono text-[8px] uppercase tracking-[0.14em]">
+              <div>
+                <dt className="text-pure-white/35">Siluetas</dt>
+                <dd className="mt-1.5 text-lg font-medium tracking-[-0.02em] text-pure-white">
+                  08
+                  <span className="ml-1 text-[8px] font-normal text-neon-mint">PhyloPic</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-pure-white/35">Efectos</dt>
+                <dd className="mt-1.5 text-lg font-medium tracking-[-0.02em] text-pure-white">
+                  05
+                  <span className="ml-1 text-[8px] font-normal text-ultraviolet">live</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-pure-white/35">Rásters</dt>
+                <dd className="mt-1.5 text-lg font-medium tracking-[-0.02em] text-neon-mint">
+                  00
+                  <span className="ml-1 text-[8px] font-normal text-pure-white/35">CI</span>
+                </dd>
+              </div>
+            </dl>
           </div>
 
           <div className="relative">
             <div
               aria-hidden="true"
-              className="absolute -inset-8 rounded-full bg-neon-mint/[0.06] blur-3xl"
+              className="absolute -inset-6 rounded-[3rem] bg-neon-mint/[0.06] blur-3xl"
             />
-            <div className="relative overflow-hidden rounded-[2rem] border border-pure-white/10 bg-petrol-green/15 p-3 shadow-[0_35px_100px_-50px_rgba(0,220,130,0.4)] sm:p-4">
-              <div className="flex items-center justify-between gap-3 border-b border-pure-white/10 px-1 pb-3 font-mono text-[8px] uppercase tracking-[0.16em]">
-                <span className="text-neon-mint">Espécimen 01 / Chelonia mydas</span>
-                <span className="text-pure-white/35">Low-Poly · Spring</span>
+
+            <SpecimenStage
+              label="Espécimen 01 / Chelonia mydas"
+              meta="PhyloPic · duotono editorial"
+              figure="FIG. 01"
+              className="relative"
+              stageClassName="p-3 sm:p-5"
+            >
+              <div ref={artRef} className="relative">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-6 right-1 font-display text-[7rem] leading-none font-semibold tracking-[-0.08em] text-pure-white/[0.035] sm:text-[9rem]"
+                >
+                  01
+                </span>
+
+                <span className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30">
+                  Mar abierto / 29°N
+                </span>
+
+                <PhyloPicSilhouette
+                  key={artKey}
+                  asset={TURTLE}
+                  alt=""
+                  tone="mint"
+                  variant="duotone"
+                  reveal={inView}
+                  pulseKey={artKey}
+                  interactive
+                  ghost
+                  parallax={20}
+                  stageClassName="aspect-[4/3]"
+                  className="w-full"
+                />
+
+                <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
+                  <span className="text-pure-white/45">Chelonia mydas</span>
+                  <span className="text-neon-mint/70">Testudines</span>
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setAssemblyKey((key) => key + 1)}
-                aria-label="Reensamblar la tortuga marina Low-Poly"
-                className="group relative mt-3 block w-full cursor-pointer overflow-hidden rounded-2xl bg-obsidian/45 p-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint sm:p-5"
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 50% 48%, rgba(0, 220, 130, 0.1), transparent 62%)',
-                  }}
-                />
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 200 200"
-                  className="pointer-events-none absolute -top-14 -right-14 size-44 text-neon-mint/15"
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-pure-white/10 pt-3">
+                <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/35">
+                  SVG · 7.4 KB · CC BY 4.0
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setArtKey((key) => key + 1)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/55 transition-colors hover:border-neon-mint/40 hover:text-neon-mint"
                 >
-                  <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" strokeWidth="1" />
-                  <circle cx="100" cy="100" r="46" fill="none" stroke="currentColor" strokeWidth="1" />
-                  <path d="M100 6v188M6 100h188" fill="none" stroke="currentColor" strokeWidth="1" />
-                </svg>
+                  Reanimar
+                  <span aria-hidden="true">↻</span>
+                </button>
+              </div>
+            </SpecimenStage>
 
-                <SeaTurtleLowPoly
-                  className="relative h-auto w-full transition-transform duration-500 group-hover:scale-[1.015]"
-                  assemblyKey={assemblyKey}
-                />
-
-                <div className="relative mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-pure-white/10 pt-3 font-mono text-[8px] uppercase tracking-[0.14em]">
-                  <span className="inline-flex items-center gap-2 text-neon-mint">
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 rounded-full bg-neon-mint shadow-[0_0_9px_#00dc82]"
-                    />
-                    Click para reensamblar
-                  </span>
-                  <span className="text-pure-white/35">
-                    {SEA_TURTLE_POLYGON_COUNT} polígonos / física spring
-                  </span>
-                </div>
-              </button>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/30">
+              <span>Hover · focus · click</span>
+              <span>Edwin Price / PhyloPic</span>
             </div>
           </div>
         </div>
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-pure-white/10 pt-4 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/30 sm:mt-20">
-          <span>Scroll para explorar</span>
-          <span>09 especímenes vectoriales</span>
-          <span>Build 004 / ProwLab</span>
+          <span className="inline-flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-neon-mint shadow-[0_0_9px_#00dc82]"
+            />
+            Scroll para explorar
+          </span>
+          <span>08 siluetas · 05 efectos · 00 rásters</span>
+          <span>Build 005 / ProwLab</span>
         </div>
       </div>
     </section>

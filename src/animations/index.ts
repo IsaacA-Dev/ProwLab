@@ -1,10 +1,5 @@
-export { drawLineArt } from './lineDrawing'
-export { morphPaths } from './morph'
-export { staggerPolygons } from './polygonStagger'
+export { drawStroke } from './strokeDrawing'
 export { MOTION } from './presets'
 export { prefersReducedMotion } from './reducedMotion'
-export { createMotionTimeline } from './timeline'
 
-export type { DrawLineOptions } from './lineDrawing'
-export type { MorphOptions } from './morph'
-export type { PolygonRevealOptions, PolygonStaggerOrigin } from './polygonStagger'
+export type { DrawStrokeOptions } from './strokeDrawing'

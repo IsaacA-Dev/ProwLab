@@ -75,10 +75,27 @@ export function SandboxOverlay({ open, onClose }: SandboxOverlayProps) {
         ref={closeRef}
         type="button"
         onClick={onClose}
-        className="fixed right-4 bottom-4 z-[110] inline-flex items-center gap-2 rounded-full border border-neon-mint/35 bg-obsidian/95 px-4 py-3 font-mono text-[8px] uppercase tracking-[0.16em] text-neon-mint shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-neon-mint hover:bg-neon-mint/10 sm:right-6 sm:bottom-6"
+        aria-label="Cerrar sandbox (Esc)"
+        title="Cerrar sandbox"
+        className="fixed right-4 bottom-4 z-[110] inline-flex size-12 items-center justify-center rounded-full border border-neon-mint/35 bg-obsidian/95 font-mono text-[8px] uppercase tracking-[0.16em] text-neon-mint shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-neon-mint hover:bg-neon-mint/10 sm:right-6 sm:bottom-6 sm:size-auto sm:min-h-11 sm:gap-2 sm:px-4 sm:py-2.5"
       >
-        Cerrar sandbox
-        <span aria-hidden="true" className="text-pure-white/45">Esc</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          className="size-4 sm:hidden"
+          fill="none"
+        >
+          <path
+            d="M5 5l10 10M15 5 5 15"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="hidden sm:inline">Cerrar</span>
+        <span aria-hidden="true" className="hidden text-pure-white/45 sm:inline">
+          Esc
+        </span>
       </button>
 
       <div className="min-h-svh pb-24">

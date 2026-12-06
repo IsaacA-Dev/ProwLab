@@ -1,33 +1,28 @@
-# Sistema de animales SVG
+# Sistema de fauna · PhyloPic
 
-Tres técnicas, un mismo viewBox (`0 0 640 480`), un contrato de accesibilidad y cero píxeles rasterizados.
+Un único sistema: siluetas anatómicas reales de [PhyloPic](https://www.phylopic.org/), curadas localmente, optimizadas con SVGO y tratadas como piezas editoriales de la paleta Escama Cyber. No hay ilustraciones dibujadas a mano ni píxeles rasterizados.
 
 ## Componentes
 
-| Archivo | Técnica | Animación |
-| --- | --- | --- |
-| `lowpoly/SeaTurtleLowPoly.tsx` | Polígonos Low-Poly | `staggerPolygons()` + spring de anime.js |
-| `lowpoly/ChameleonLowPoly.tsx` | Polígonos Low-Poly | Ola de camuflaje con timeline |
-| `lineart/ViperLineArt.tsx` | Paths continuos | `drawLineArt()` / `stroke-dashoffset` |
-| `lineart/GeckoLineArt.tsx` | Paths continuos | `drawLineArt()` + `svg.createMotionPath()` |
-| `lineart/TortoiseLineArt.tsx` | Paths + placas | Line draw + fill por `data-segment` |
-| `phylopic/PhyloPicSilhouette.tsx` | Silueta local/remota | Fade y soporte de atribución |
+| Archivo | Función |
+| --- | --- |
+| `phylopic/manifest.ts` | Registro canónico: slug, UUID, nombre común/científico, SVG local, autor, licencia y URL de origen. |
+| `phylopic/PhyloPicSilhouette.tsx` | Máscara CSS sobre capas de gradiente, aura, sheen, reveal con `clip-path`, paralaje y pulso con Anime.js 5. |
 
-## Contratos
+## Tratamiento visual
 
-- Todo SVG inline usa `AnimalSvgProps` y declara `title` si es informativo; si es decorativo, se renderiza con `aria-hidden`.
-- La geometría vive en datos declarativos junto al componente y las animaciones se orquestan desde `src/animations/`.
-- Los colores de fauna se centralizan en `palette.ts`; derivan de Escama Cyber y añaden tonos profundos para las facetas.
-- Las animaciones consultan `prefersReducedMotion()` y fijan el estado final sin reproducir movimiento.
-- `data-assemble` identifica polígonos animables; `data-camo` las facetas del camaleón.
-- Las placas de la tortuga usan `data-segment="0..5"` y pueden conectarse a un índice de FAQ.
-- La ruta del gecko usa `data-pulse-route`; el pulso usa `data-pulse`.
+- El SVG se usa como `mask-image`; nunca se inyecta markup remoto.
+- Cada silueta admite tres tonos (`mint`, `ultraviolet`, `chrome`) y tres variantes (`duotone`, `ink`, `ghost`).
+- El reveal se dispara desde `IntersectionObserver` en cada sección; el pulso reactivo se controla con `pulseKey`.
+- `prefers-reduced-motion` fija el estado final y desactiva paralaje, sheen y pulsos.
+- La atribución visible enlaza siempre autor, licencia y origen.
 
-## PhyloPic
+## Reglas de curaduría
 
-- `client.ts`: integración con la API v2 (`vectorFile` es la única fuente permitida).
-- `manifest.ts`: registro local-first con UUID, atribución y licencia.
-- `PhyloPicSilhouette.tsx`: muestra assets locales optimizados o resuelve un UUID remoto. Usa `<img>` con SVG (nunca se inyecta HTML remoto sin sanitización).
-- El wrapper puede invertirse con clases CSS para mostrarse sobre fondos oscuros.
+1. Descargar únicamente `_links.vectorFile.href` (SVG). Nunca `rasterFiles`, `sourceFile` ni `thumbnailFiles`.
+2. Verificar que el nodo taxonómico corresponda a la especie publicada.
+3. Optimizar el SVG con SVGO conservando `viewBox`.
+4. Registrar UUID, atribución, licencia exacta y URL de origen en `manifest.ts`.
+5. No usar PNG como fallback, ni siquiera temporalmente.
 
-Ver `public/phylopic/README.md` para las reglas de curaduría y el registro de licencias.
+Ver `public/phylopic/README.md` para la tabla de licencias y el procedimiento completo.

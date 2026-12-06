@@ -9,7 +9,9 @@ export const MOTION = {
     base: 520,
     slow: 960,
     draw: 1800,
-    morph: 1200,
+    reveal: 1150,
+    liquid: 760,
+    morph: 620,
   },
   ease: {
     enter: 'outExpo',
@@ -17,6 +19,10 @@ export const MOTION = {
     move: 'inOutCubic',
     draw: 'inOutSine',
     morph: 'inOutQuart',
+    /** Curva orgánica compartida por el fluido y los morphs. */
+    organic: 'cubicBezier(0.22, 1, 0.36, 1)',
+    liquid: 'cubicBezier(0.22, 1, 0.36, 1)',
+    reveal: 'outExpo',
   },
   stagger: {
     tight: 14,

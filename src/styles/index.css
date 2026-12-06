@@ -44,15 +44,208 @@
     outline-offset: 3px;
   }
 
-  /* Las animaciones de Anime.js escalan polígonos desde su propio centro. */
-  [data-animal] polygon {
-    transform-box: fill-box;
-    transform-origin: center;
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-petrol-green) 62%, var(--color-neon-mint))
+      var(--color-obsidian);
   }
 
-  /* Mantiene el grosor del Line-Art al escalar el SVG contenedor. */
-  [data-lineart] path {
-    vector-effect: non-scaling-stroke;
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-obsidian);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid var(--color-obsidian);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-petrol-green) 55%, var(--color-neon-mint));
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-neon-mint);
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'] {
+    caret-color: var(--color-neon-mint);
+  }
+}
+
+@layer components {
+  /* ── PhyloPic: el SVG local actúa como máscara, nunca como imagen ─────── */
+  .phylopic-mask {
+    -webkit-mask-image: var(--phylopic-src);
+    mask-image: var(--phylopic-src);
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .phylopic-tone-mint {
+    background-image: linear-gradient(
+      152deg,
+      #f4fff9 0%,
+      #b8ffe0 16%,
+      #00dc82 46%,
+      #0d3b2e 84%,
+      #061f18 100%
+    );
+  }
+
+  .phylopic-tone-ultraviolet {
+    background-image: linear-gradient(
+      152deg,
+      #fbf5ff 0%,
+      #e9d5ff 15%,
+      #a855f7 46%,
+      #4c1d95 84%,
+      #1e1033 100%
+    );
+  }
+
+  .phylopic-tone-chrome {
+    background-image: linear-gradient(
+      152deg,
+      #f3fffb 0%,
+      #b9d6cc 18%,
+      #5d7f74 42%,
+      #1d3a31 68%,
+      #0d3b2e 100%
+    );
+  }
+
+  .phylopic-fill {
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .phylopic-sheen {
+    opacity: 0;
+    transition: opacity 520ms ease;
+  }
+
+  .phylopic-sheen::after {
+    position: absolute;
+    inset: -12% -75%;
+    content: '';
+    background-image: linear-gradient(
+      104deg,
+      transparent 34%,
+      rgba(255, 255, 255, 0.06) 42%,
+      rgba(255, 255, 255, 0.58) 50%,
+      rgba(255, 255, 255, 0.1) 58%,
+      transparent 68%
+    );
+    transform: translate3d(-38%, 0, 0);
+    transition: transform 1050ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .phylopic-grain {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      transparent 28%,
+      rgba(9, 11, 16, 0.32) 100%
+    );
+    mix-blend-mode: soft-light;
+    opacity: 0.55;
+  }
+
+  .phylopic-interactive:hover .phylopic-sheen,
+  .phylopic-interactive:focus-within .phylopic-sheen {
+    opacity: 0.9;
+  }
+
+  .phylopic-interactive:hover .phylopic-sheen::after,
+  .phylopic-interactive:focus-within .phylopic-sheen::after {
+    transform: translate3d(38%, 0, 0);
+  }
+
+  .phylopic-interactive:hover .phylopic-fill,
+  .phylopic-interactive:focus-within .phylopic-fill {
+    transform: scale(1.014);
+  }
+
+  /* ── Glow Border: aro fino + aura interior, con fallback táctil ──────── */
+  .glow-border__edge {
+    background:
+      radial-gradient(
+        96px circle at var(--mouse-x) var(--mouse-y),
+        color-mix(in srgb, var(--glow-color) 92%, white),
+        transparent 72%
+      ),
+      radial-gradient(
+        300px circle at var(--mouse-x) var(--mouse-y),
+        color-mix(in srgb, var(--glow-color) 58%, transparent),
+        transparent 76%
+      );
+  }
+
+  .glow-border__aura {
+    background:
+      radial-gradient(
+        300px circle at var(--mouse-x) var(--mouse-y),
+        color-mix(in srgb, var(--glow-color) 16%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        620px circle at var(--mouse-x) var(--mouse-y),
+        color-mix(in srgb, var(--glow-color) 6%, transparent),
+        transparent 80%
+      );
+  }
+
+  .glow-border__hairline {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--glow-color) 50%, transparent),
+      transparent
+    );
+  }
+
+  @media (hover: hover) {
+    .glow-border__edge,
+    .glow-border__aura {
+      opacity: 0;
+      transition: opacity 420ms ease;
+    }
+
+    .glow-border:hover .glow-border__edge,
+    .glow-border:hover .glow-border__aura,
+    .glow-border:focus-within .glow-border__edge,
+    .glow-border:focus-within .glow-border__aura {
+      opacity: 1;
+    }
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shine-beam {
+    background-image: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.02) 28%,
+      rgba(255, 255, 255, 0.2) 43%,
+      rgba(255, 255, 255, 0.46) 50%,
+      rgba(168, 85, 247, 0.12) 55%,
+      rgba(255, 255, 255, 0.08) 62%,
+      transparent 100%
+    );
   }
 }
 

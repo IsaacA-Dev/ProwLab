@@ -1,27 +1,29 @@
 # ProwLab
 
-Landing experimental tipo catálogo interactivo de fauna SVG, componentes y micro-interacciones. Todo el aparato visual se construye **sin una sola imagen rasterizada**: ni JPG, ni PNG, ni WebP.
+Landing editorial y laboratorio interactivo de **fauna anatómica real** y micro-interacciones. Toda la ilustración viene de **PhyloPic**; todo el movimiento se escribe a mano con **Anime.js 5**. Sin una sola imagen rasterizada: ni JPG, ni PNG, ni WebP.
 
 **Demo:** https://isaaca-dev.github.io/ProwLab/
 
-> **Estado: Paso 04 — landing completa.** Las siete secciones están ensambladas con navegación fija, scroll reveals por `IntersectionObserver`, el sistema Escama Cyber, cinco reptiles propios, cuatro siluetas reales de PhyloPic y los cinco efectos. El laboratorio anterior sigue disponible como overlay desde el botón **Sandbox** de la navbar.
+> **Estado: Build 005.** Ocho siluetas SVG curadas de PhyloPic, cinco efectos pulidos, siete secciones y un sandbox de interacción. La dirección de arte Escama Cyber se aplica con máscaras, duotonos, aura y revelados por `clip-path`.
 
 ## Secciones
 
-1. **Hero** — tortuga Low-Poly reensamblable, CTA Liquid Fill y enlace al repositorio.
-2. **Social Proof** — métricas con Shine y tira de siluetas PhyloPic con licencias.
-3. **Problem** — víbora que se dibuja al entrar en viewport y tarjetas Glow Border ultravioleta.
-4. **Benefits** — camaleón cuyo camuflaje se dispara al enfocar/hover los bloques del bento.
-5. **How it Works** — pasos Ripple que lanzan el pulso de luz del gecko por su motion path.
-6. **FAQ** — acordeón Ripple que ilumina placas del caparazón; las placas también son clicables.
-7. **Final CTA + Footer** — Morph to Loader que revela los enlaces de repositorio y portafolio al completar.
+1. **Hero** — tortuga verde (*Chelonia mydas*) como espécimen editorial, CTA Liquid Fill y rail técnico.
+2. **Social Proof** — cuatro métricas con Shine y galería de las ocho especies con nombre científico, autor y licencia.
+3. **Problem** — víbora europea (*Vipera berus*) en duotono ultravioleta y tres tarjetas Glow Border.
+4. **Benefits** — camaleón común (*Chamaeleo chamaeleon*) que responde con un pulso al hover/focus de un bento de seis bloques.
+5. **How it Works** — tres pasos Ripple que lanzan un pulso sobre el gecko tokay (*Gekko gecko*).
+6. **FAQ** — acordeón Ripple que hace reaccionar a la tortuga de Hermann (*Testudo hermanni*).
+7. **Final CTA + Footer** — Morph to Loader centrado que resuelve en una píldora de éxito y revela los accesos en orden.
+
+El laboratorio completo sigue disponible como overlay desde el botón **Sandbox** de la navbar.
 
 ## Stack
 
 - **Vite 8** + **React 19**
 - **TypeScript 7**
 - **Tailwind CSS 4** con tokens Escama Cyber en `src/styles/index.css`
-- **anime.js 5** para line-drawing, spring, camuflaje, motion paths, ripple y morphing
+- **Anime.js 5** para reveals, pulsos, morphing, ripple y paralaje contenido
 - **Fontsource** con Space Grotesk, Inter y JetBrains Mono autoalojadas
 - **GitHub Actions + GitHub Pages**
 
@@ -56,34 +58,43 @@ npm run verify
 
 Tipografía: **Space Grotesk** (display), **Inter** (cuerpo) y **JetBrains Mono** (etiquetas/código), servidas desde Fontsource.
 
+## Fauna · PhyloPic local-first
+
+Las siluetas viven en `public/phylopic/`, se descargan desde `_links.vectorFile` de la API v2 y se optimizan con SVGO. El registro canónico está en `src/components/animals/phylopic/manifest.ts`.
+
+| Especie | Nombre común | Autor | Licencia |
+| --- | --- | --- | --- |
+| *Chelonia mydas* | Tortuga verde | Edwin Price | **CC BY 4.0** |
+| *Vipera berus* | Víbora europea | Beth Reinke | **CC0 1.0** |
+| *Chamaeleo chamaeleon* | Camaleón común | Alex Slavenko | **CC0 1.0** |
+| *Gekko gecko* | Gecko tokay | Birgit Szabo | **CC0 1.0** |
+| *Testudo hermanni* | Tortuga de Hermann | Carola Mauel | **CC0 1.0** |
+| *Iguana iguana* | Iguana verde | Amy Beauvois | **CC0 1.0** |
+| *Crocodylus acutus* | Cocodrilo americano | Beth Reinke | **CC0 1.0** |
+| *Varanus komodoensis* | Dragón de Komodo | Steven Traver | **CC0 1.0** |
+
+Cada ficha enlaza autor, licencia y URL de origen. El SVG se usa como `mask-image` sobre capas de gradiente; nunca se inyecta markup remoto ni se recurre a un ráster de respaldo.
+
 ## Efectos
 
 | Efecto | Uso en la landing | Técnica |
 | --- | --- | --- |
-| `LiquidFill` | CTA del Hero | Ola SVG + anime.js |
-| `Shine` | Métricas de Social Proof | gradient sweep + anime.js |
-| `GlowBorder` | Problem y Benefits | `--mouse-x` / `--mouse-y` + gradientes |
-| `Ripple` | Pasos y FAQ | DOM imperativo + anime.js |
-| `MorphToLoader` | CTA final | anime.js + spinner CSS + check SVG |
+| `LiquidFill` | CTA del Hero | Dos crestas senoidales desfasadas + ascenso orgánico de 760 ms |
+| `Shine` | Métricas y fichas de especies | Haz diagonal estrecho + sweep de Anime.js |
+| `GlowBorder` | Problem y Benefits | Borde de 1px + aura con interpolación rAF de `--mouse-x` / `--mouse-y` |
+| `Ripple` | Pasos y FAQ | Relleno radial + aro desde el punto exacto del clic |
+| `MorphToLoader` | CTA final y Sandbox | Morph a spinner de 56px + píldora de éxito centrada sin CLS |
 
 Todos respetan `prefers-reduced-motion`; los enlaces de navegación compensan la navbar fija y usan scroll suave sin movimiento cuando está desactivado.
 
-## Fauna SVG
+## Accesibilidad
 
-| Componente | Técnica | Reveal |
-| --- | --- | --- |
-| `SeaTurtleLowPoly` | 248 polígonos + spring | al cargar, reensamblable con click |
-| `ChameleonLowPoly` | Low-Poly + camuflaje | IntersectionObserver + hover/focus |
-| `ViperLineArt` | trazo continuo violeta | IntersectionObserver |
-| `GeckoLineArt` | line-art + motion path | IntersectionObserver; pulso por paso |
-| `TortoiseLineArt` | 6 placas `data-segment` | IntersectionObserver; placas interactivas |
-
-Siluetas locales de PhyloPic con UUID, atribución y licencia real:
-
-- *Chelonia mydas* — Edwin Price, **CC BY 4.0**
-- *Gekko gecko* — Birgit Szabo, **CC0 1.0**
-- *Iguana iguana* — Amy Beauvois, **CC0 1.0**
-- *Crocodylus acutus* — Beth Reinke, **CC0 1.0**
+- Foco visible en todos los controles y skip link al inicio.
+- Objetivos táctiles de al menos 44px en la navegación móvil.
+- Siluetas decorativas con `aria-hidden`; las informativas exponen un nombre accesible.
+- Atribuciones y licencias siempre enlazadas.
+- Estados de carga y éxito anunciados con `aria-live`.
+- Reduced motion: reveals instantáneos, sin paralaje, sin ripple y sin barridos automáticos.
 
 ## Estructura
 
@@ -92,21 +103,21 @@ ProwLab/
 ├── .github/workflows/deploy.yml
 ├── public/
 │   ├── favicon.svg
-│   └── phylopic/                      # 4 SVGs + registro de licencias
+│   └── phylopic/                      # 8 SVGs + registro de licencias
 ├── scripts/check-no-raster.mjs
 ├── src/
-│   ├── animations/                    # helpers y presets anime.js
+│   ├── animations/                    # presets, stroke drawing y reduced motion
 │   ├── components/
-│   │   ├── animals/                   # 5 reptiles + wrapper PhyloPic
+│   │   ├── animals/                   # manifest + PhyloPicSilhouette
 │   │   ├── effects/                   # 5 micro-interacciones
-│   │   ├── sandbox/SandboxView.tsx    # laboratorio de Pasos 02–03
+│   │   ├── sandbox/SandboxView.tsx    # laboratorio de efectos y fauna
 │   │   ├── site/                      # navbar, backdrop, overlay
 │   │   └── ui/                        # headings y escenarios de espécimen
 │   ├── hooks/useInView.ts
 │   ├── lib/                           # cn y scrollToSection
 │   ├── sections/                      # las 7 secciones
 │   ├── styles/index.css
-│   ├── App.tsx                        # landing + overlay sandbox
+│   ├── App.tsx
 │   └── main.tsx
 ├── index.html
 ├── package.json
@@ -119,7 +130,7 @@ ProwLab/
 npm run check:raster
 ```
 
-Recorre el proyecto (excepto `node_modules`, `dist` y `.git`) y falla ante `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`, `.bmp`, `.tif`, `.tiff`, `.heic` o `.ico`. El workflow de deploy la ejecuta antes de compilar.
+Recorre el proyecto (excepto `node_modules`, `dist`, `.git` y el tooling local de diseño `.agents` / `.taste-skill` / `.impeccable`) y falla ante `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`, `.bmp`, `.tif`, `.tiff`, `.heic` o `.ico`. El workflow de deploy la ejecuta antes de compilar.
 
 ## GitHub Pages
 

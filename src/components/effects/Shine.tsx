@@ -1,28 +1,31 @@
 import { animate } from 'animejs'
 import type { JSAnimation } from 'animejs'
 import { useEffect, useRef } from 'react'
-import type { HTMLAttributes, PointerEvent } from 'react'
+import type { FocusEvent, HTMLAttributes, PointerEvent } from 'react'
 import { prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 export interface ShineProps extends HTMLAttributes<HTMLDivElement> {
-  /** Pulso diagonal periódico además del destello en hover. */
+  /** Pulso diagonal periódico además del destello en hover/focus. */
   autoPulse?: boolean
 }
 
-const SWEEP_KEYFRAMES = ['-180%', '500%'] as const
+const SWEEP_KEYFRAMES = ['-260%', '560%'] as const
 
 /**
- * Shine · barrido diagonal de luz.
+ * Shine · reflejo cristalino diagonal.
  *
- * El hover usa Anime.js para lanzar un único sweep. El pulso automático es
- * un loop con loopDelay largo, pausado mientras el cursor está encima.
+ * El haz es estrecho y suave: un gradiente de varios stops con blur contenido
+ * y mezcla screen. El pulso automático descansa entre barridos y se pausa
+ * mientras el cursor está encima.
  */
 export function Shine({
   children,
   className,
   autoPulse = false,
   onPointerEnter,
+  onPointerLeave,
+  onFocusCapture,
   ...props
 }: ShineProps) {
   const beamRef = useRef<HTMLSpanElement>(null)
@@ -37,11 +40,11 @@ export function Shine({
 
     autoAnimation.current = animate(beamRef.current, {
       translateX: [...SWEEP_KEYFRAMES],
-      duration: 1000,
-      delay: 1400,
+      duration: 1250,
+      delay: 1200,
       loop: true,
-      loopDelay: 4200,
-      ease: 'inOutQuad',
+      loopDelay: 4800,
+      ease: 'inOutSine',
     })
 
     return () => {
@@ -57,20 +60,36 @@ export function Shine({
     }
   }, [])
 
-  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
-    onPointerEnter?.(event)
+  const sweep = () => {
     if (prefersReducedMotion() || !beamRef.current) return
 
     autoAnimation.current?.pause()
     hoverAnimation.current?.cancel()
     hoverAnimation.current = animate(beamRef.current, {
       translateX: [...SWEEP_KEYFRAMES],
-      duration: 920,
-      ease: 'inOutQuad',
+      duration: 1050,
+      ease: 'inOutCubic',
       onComplete: () => {
         if (autoPulse) autoAnimation.current?.restart()
       },
     })
+  }
+
+  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerEnter?.(event)
+    if (event.pointerType === 'touch') return
+    sweep()
+  }
+
+  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+    onPointerLeave?.(event)
+    if (event.pointerType === 'touch') return
+    if (autoPulse) autoAnimation.current?.restart()
+  }
+
+  const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
+    onFocusCapture?.(event)
+    sweep()
   }
 
   return (
@@ -81,6 +100,8 @@ export function Shine({
         className,
       )}
       onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onFocusCapture={handleFocusCapture}
       data-effect="shine"
     >
       {children}
@@ -89,11 +110,11 @@ export function Shine({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
       >
-        <span className="absolute inset-y-[-80%] left-0 w-[30%] rotate-[18deg]">
+        <span className="absolute inset-y-[-38%] left-0 w-[18%] rotate-[20deg]">
           <span
             ref={beamRef}
-            className="block h-full w-full bg-gradient-to-r from-transparent via-pure-white/55 to-transparent blur-md will-change-transform"
-            style={{ transform: 'translateX(-180%)' }}
+            className="shine-beam block h-full w-full opacity-80 blur-[10px] will-change-transform"
+            style={{ transform: 'translateX(-260%)' }}
           />
         </span>
       </span>

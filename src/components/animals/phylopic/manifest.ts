@@ -3,6 +3,7 @@
  *
  * Cada asset proviene de _links.vectorFile (SVG), vive en public/phylopic y
  * conserva la atribución, licencia y URL de origen del contribuidor original.
+ * No hay fallback raster: si un SVG falta, el build debe fallar en revisión.
  */
 
 export interface PhyloPicLicense {
@@ -45,6 +46,28 @@ export const PHYLOPIC_ASSETS = [
       'https://www.phylopic.org/images/50e1a03c-3ea4-4a22-9a9e-5949a099769d',
   },
   {
+    slug: 'vipera-berus',
+    uuid: 'a1cd1814-e0b4-409c-af18-8cb2f841569c',
+    commonName: 'Víbora europea',
+    scientificName: 'Vipera berus',
+    file: 'phylopic/vipera-berus.svg',
+    attribution: 'Beth Reinke',
+    license: CC0,
+    sourceUrl:
+      'https://www.phylopic.org/images/a1cd1814-e0b4-409c-af18-8cb2f841569c',
+  },
+  {
+    slug: 'chamaeleo-chamaeleon',
+    uuid: '5346cae2-1543-4aeb-9ef0-7d67005749c3',
+    commonName: 'Camaleón común',
+    scientificName: 'Chamaeleo chamaeleon',
+    file: 'phylopic/chamaeleo-chamaeleon.svg',
+    attribution: 'Alex Slavenko',
+    license: CC0,
+    sourceUrl:
+      'https://www.phylopic.org/images/5346cae2-1543-4aeb-9ef0-7d67005749c3',
+  },
+  {
     slug: 'gekko-gecko',
     uuid: '264fa655-afd7-451c-8f27-e0a9557376e6',
     commonName: 'Gecko tokay',
@@ -54,6 +77,17 @@ export const PHYLOPIC_ASSETS = [
     license: CC0,
     sourceUrl:
       'https://www.phylopic.org/images/264fa655-afd7-451c-8f27-e0a9557376e6',
+  },
+  {
+    slug: 'testudo-hermanni',
+    uuid: '5170633b-b867-4c98-acc0-fbb823fc0aaa',
+    commonName: 'Tortuga de Hermann',
+    scientificName: 'Testudo hermanni',
+    file: 'phylopic/testudo-hermanni.svg',
+    attribution: 'Carola Mauel',
+    license: CC0,
+    sourceUrl:
+      'https://www.phylopic.org/images/5170633b-b867-4c98-acc0-fbb823fc0aaa',
   },
   {
     slug: 'iguana-iguana',
@@ -76,6 +110,17 @@ export const PHYLOPIC_ASSETS = [
     license: CC0,
     sourceUrl:
       'https://www.phylopic.org/images/8d283cfb-e10e-4263-883c-06a9e289df2f',
+  },
+  {
+    slug: 'varanus-komodoensis',
+    uuid: 'ce6a78bc-3ef1-4d60-ab40-113eb84c7802',
+    commonName: 'Dragón de Komodo',
+    scientificName: 'Varanus komodoensis',
+    file: 'phylopic/varanus-komodoensis.svg',
+    attribution: 'Steven Traver',
+    license: CC0,
+    sourceUrl:
+      'https://www.phylopic.org/images/ce6a78bc-3ef1-4d60-ab40-113eb84c7802',
   },
 ] as const satisfies readonly PhyloPicAsset[]
 

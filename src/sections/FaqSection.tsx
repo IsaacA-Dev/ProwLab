@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { TortoiseLineArt } from '../components/animals'
+import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
 import { Ripple } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
-import { SpecimenPlaceholder, SpecimenStage } from '../components/ui/SpecimenStage'
+import { SpecimenStage } from '../components/ui/SpecimenStage'
 import { useInView } from '../hooks/useInView'
 import { cn } from '../lib/cn'
+
+const TORTOISE = PHYLOPIC_ASSETS[4]
 
 interface FaqItem {
   question: string
@@ -16,84 +18,101 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: '¿De verdad no hay ni una sola imagen PNG o JPG en el sitio?',
     answer:
-      'Sí. Incluso el fondo de escamas y el favicon son SVG puro, y el pipeline de GitHub Actions falla automáticamente si alguien intenta subir una imagen raster.',
+      'Sí. El fondo de escamas y el favicon son SVG puro, y el pipeline de GitHub Actions falla automáticamente si alguien intenta subir una imagen raster.',
   },
   {
-    question: '¿Por qué reptiles y tortugas?',
+    question: '¿De dónde salen las siluetas?',
     answer:
-      'Porque son mis animales favoritos y sus formas geométricas —caparazones, escamas y siluetas orgánicas— son el lienzo perfecto para probar Low-Poly y Line-Art.',
+      'De PhyloPic. Cada SVG se descarga desde vectorFile, se optimiza con SVGO y se registra con UUID, autor, licencia y URL de origen. Ocho especies, todas con licencia CC0 o CC BY.',
+  },
+  {
+    question: '¿Por qué reptiles?',
+    answer:
+      'Sus anatomías —caparazones, escamas, mandíbulas— se leen con claridad como silueta. PhyloPic aporta el rigor científico; la dirección de arte las convierte en ProwLab.',
   },
   {
     question: '¿Qué stack impulsa ProwLab?',
     answer:
-      'Vite, React, TypeScript, Tailwind CSS 4 y Anime.js 5, todo desplegado de forma automática en GitHub Pages.',
+      'Vite 8, React 19, TypeScript, Tailwind CSS 4, Anime.js 5 y despliegue automático en GitHub Pages.',
   },
   {
-    question: '¿Puedo inspeccionar o reutilizar los efectos?',
-    answer: (
-      <>
-        Claro. Todo el código es público en mi repositorio de GitHub bajo el usuario{' '}
-        <code className="font-mono text-[0.92em] text-neon-mint">isaaca-dev</code> (
-        <code className="font-mono text-[0.92em] text-neon-mint">prow_ag</code>).
-      </>
-    ),
+    question: '¿Cómo se comporta con reduced motion?',
+    answer:
+      'Cada efecto consulta prefers-reduced-motion: el líquido salta al estado final, el morph no anima, el ripple no se crea y la silueta aparece sin clip-path.',
   },
 ]
 
-const FAQ_PLATES = [0, 2, 4, 5] as const
-
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
-  const [activePlate, setActivePlate] = useState(0)
+  const [pulseKey, setPulseKey] = useState(0)
   const { ref: artRef, inView } = useInView<HTMLDivElement>()
 
   const toggleQuestion = (index: number) => {
     const next = openIndex === index ? null : index
     setOpenIndex(next)
-    if (next !== null) setActivePlate(FAQ_PLATES[next] ?? 0)
+    if (next !== null) setPulseKey((key) => key + 1)
   }
 
   return (
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="scroll-mt-32 md:scroll-mt-24 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeading
           id="faq-title"
           eyebrow="04 // PREGUNTAS FRECUENTES"
-          title="Bajo el caparazón."
+          title="Lo que hay bajo la piel."
+          description="Curaduría, stack y decisiones de movimiento, sin letra pequeña."
           className="max-w-3xl"
         />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-8">
           <div>
             <SpecimenStage
-              label="Espécimen 05 / Testudines"
-              meta="Line-Art · 6 placas"
+              label="Espécimen 05 / Testudo hermanni"
+              meta="PhyloPic · duotono cromado"
+              figure="FIG. 05"
             >
-              <div ref={artRef} className="aspect-[4/3] w-full">
-                {inView ? (
-                  <TortoiseLineArt
-                    className="h-full w-full"
-                    activePlate={activePlate}
-                    onPlateSelect={setActivePlate}
-                  />
-                ) : (
-                  <SpecimenPlaceholder
-                    fill
-                    label="IntersectionObserver / caparazón"
-                    className="border-0 bg-transparent"
-                  />
-                )}
+              <div ref={artRef} className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
+                >
+                  Testudinidae / 41°N
+                </span>
+                <PhyloPicSilhouette
+                  asset={TORTOISE}
+                  alt=""
+                  tone="chrome"
+                  variant="duotone"
+                  reveal={inView}
+                  pulseKey={pulseKey}
+                  interactive
+                  ghost
+                  parallax={9}
+                  stageClassName="aspect-[4/3]"
+                />
+                <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
+                  <span className="text-pure-white/45">Testudo hermanni</span>
+                  <span className="text-neon-mint/70">Testudinidae</span>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-pure-white/10 pt-3 font-mono text-[8px] uppercase tracking-[0.14em]">
+                <span className="text-pure-white/35">Carola Mauel / CC0</span>
+                <span className="text-neon-mint/70">Pulso por respuesta</span>
               </div>
             </SpecimenStage>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/35">
               <span>
-                Placa <span className="text-neon-mint">{String(activePlate + 1).padStart(2, '0')}</span> / 06
+                Abierta{' '}
+                <span className="text-neon-mint">
+                  {openIndex === null ? '00' : `0${openIndex + 1}`}
+                </span>{' '}
+                / 05
               </span>
-              <span>Haz clic en el caparazón</span>
+              <span>Una respuesta a la vez</span>
             </div>
           </div>
 

@@ -21,8 +21,9 @@ export interface RippleProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /**
  * Ripple · onda expansiva desde el punto exacto de interacción.
  *
- * Los nodos de onda se crean fuera del ciclo de render de React y se animan
- * con Anime.js. Enter/Space generan una onda desde el centro.
+ * La onda combina un relleno radial translúcido y un aro fino, se expande con
+ * un easing de salida y se elimina del DOM al terminar. Enter/Space la lanzan
+ * desde el centro geométrico del control.
  */
 export function Ripple({
   children,
@@ -56,29 +57,63 @@ export function Ripple({
     const x = Math.min(Math.max(clientX - rect.left, 0), rect.width)
     const y = Math.min(Math.max(clientY - rect.top, 0), rect.height)
     const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y))
+    const color = RIPPLE_COLORS[rippleColor]
 
-    const ripple = document.createElement('span')
-    ripple.className = 'pointer-events-none absolute rounded-full'
-    ripple.style.width = `${radius * 2}px`
-    ripple.style.height = `${radius * 2}px`
-    ripple.style.left = `${x - radius}px`
-    ripple.style.top = `${y - radius}px`
-    ripple.style.backgroundColor = RIPPLE_COLORS[rippleColor]
-    ripple.style.mixBlendMode = 'screen'
-    layer.appendChild(ripple)
+    /**
+     * Dos capas: un relleno amplio que tiñe el control y un núcleo con aro que
+     * permanece dentro de la altura del botón. En botones muy anchos el aro
+     * grande saldría del área visible; el núcleo mantiene la lectura de onda.
+     */
+    const fill = document.createElement('span')
+    fill.className = 'pointer-events-none absolute rounded-full'
+    fill.style.width = `${radius * 2}px`
+    fill.style.height = `${radius * 2}px`
+    fill.style.left = `${x - radius}px`
+    fill.style.top = `${y - radius}px`
+    fill.style.background = `radial-gradient(circle, color-mix(in srgb, ${color} 42%, transparent) 0%, color-mix(in srgb, ${color} 20%, transparent) 48%, transparent 70%)`
+    fill.style.opacity = '0'
+    fill.style.willChange = 'transform, opacity'
+    layer.appendChild(fill)
 
-    let animation: JSAnimation | null = null
-    animation = animate(ripple, {
+    const coreSize = Math.max(rect.height * 2.2, 88)
+    const core = document.createElement('span')
+    core.className = 'pointer-events-none absolute rounded-full'
+    core.style.width = `${coreSize}px`
+    core.style.height = `${coreSize}px`
+    core.style.left = `${x - coreSize / 2}px`
+    core.style.top = `${y - coreSize / 2}px`
+    core.style.border = `1px solid color-mix(in srgb, ${color} 72%, transparent)`
+    core.style.background = `radial-gradient(circle, transparent 56%, color-mix(in srgb, ${color} 26%, transparent) 70%, transparent 82%)`
+    core.style.opacity = '0'
+    core.style.willChange = 'transform, opacity'
+    layer.appendChild(core)
+
+    const animateNode = (
+      node: HTMLSpanElement,
+      options: { scale: [number, number]; opacity: [number, number, number]; duration: number },
+    ) => {
+      let animation: JSAnimation | null = null
+      animation = animate(node, {
+        ...options,
+        ease: 'outCubic',
+        onComplete: () => {
+          node.remove()
+          if (animation) animationsRef.current.delete(animation)
+        },
+      })
+      animationsRef.current.add(animation)
+    }
+
+    animateNode(fill, {
       scale: [0, 1],
-      opacity: [0.55, 0],
-      duration: 760,
-      ease: 'outCubic',
-      onComplete: () => {
-        ripple.remove()
-        if (animation) animationsRef.current.delete(animation)
-      },
+      opacity: [0.82, 0.34, 0],
+      duration: 900,
     })
-    animationsRef.current.add(animation)
+    animateNode(core, {
+      scale: [0.15, 1],
+      opacity: [0.9, 0.44, 0],
+      duration: 640,
+    })
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
@@ -112,6 +147,7 @@ export function Ripple({
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
       data-effect="ripple"
+      data-ripple-color={rippleColor}
       {...props}
     >
       <span

@@ -2,7 +2,7 @@ import { animate } from 'animejs'
 import type { JSAnimation } from 'animejs'
 import { useEffect, useRef } from 'react'
 import type { ButtonHTMLAttributes, FocusEvent, PointerEvent } from 'react'
-import { prefersReducedMotion } from '../../animations'
+import { MOTION, prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 export type LiquidFillProps = ButtonHTMLAttributes<HTMLButtonElement>
@@ -10,14 +10,14 @@ export type LiquidFillProps = ButtonHTMLAttributes<HTMLButtonElement>
 type InteractionState = {
   hover: boolean
   focus: boolean
-  active: boolean
 }
 
 /**
- * Liquid Fill · botón con borde neón y relleno líquido ultravioleta.
+ * Liquid Fill · tanque ultravioleta con dos crestas senoidales desfasadas.
  *
- * Anime.js anima la altura visible del fluido y el desplazamiento lateral de
- * la ola. La ola se pausa al salir y se reanuda en la siguiente interacción.
+ * El fluido asciende desde abajo con una curva orgánica; las olas se desplazan
+ * en direcciones opuestas mientras el nivel sube. El cuerpo del líquido usa un
+ * violeta profundo para conservar contraste AA con el texto blanco.
  */
 export function LiquidFill({
   children,
@@ -30,67 +30,81 @@ export function LiquidFill({
   ...props
 }: LiquidFillProps) {
   const liquidRef = useRef<HTMLSpanElement>(null)
-  const waveRef = useRef<SVGSVGElement>(null)
+  const waveARef = useRef<SVGSVGElement>(null)
+  const waveBRef = useRef<SVGSVGElement>(null)
   const fillAnimation = useRef<JSAnimation | null>(null)
-  const waveAnimation = useRef<JSAnimation | null>(null)
-  const interaction = useRef<InteractionState>({ hover: false, focus: false, active: false })
+  const waveAAnimation = useRef<JSAnimation | null>(null)
+  const waveBAnimation = useRef<JSAnimation | null>(null)
+  const interaction = useRef<InteractionState>({ hover: false, focus: false })
 
   useEffect(() => {
     return () => {
       fillAnimation.current?.cancel()
-      waveAnimation.current?.cancel()
+      waveAAnimation.current?.cancel()
+      waveBAnimation.current?.cancel()
     }
   }, [])
 
-  const startWave = () => {
-    const wave = waveRef.current
-    const liquid = liquidRef.current
-    if (!wave || !liquid) return
+  const startWaves = () => {
+    const waveA = waveARef.current
+    const waveB = waveBRef.current
+    if (!waveA || !waveB) return
 
-    if (waveAnimation.current) {
-      waveAnimation.current.play()
-      return
+    if (!waveAAnimation.current) {
+      waveAAnimation.current = animate(waveA, {
+        translateX: ['0%', '-50%'],
+        duration: 2800,
+        ease: 'linear',
+        loop: true,
+      })
+    } else {
+      waveAAnimation.current.play()
     }
 
-    waveAnimation.current = animate(wave, {
-      translateX: [0, -liquid.offsetWidth],
-      duration: 2800,
-      ease: 'linear',
-      loop: true,
-    })
+    if (!waveBAnimation.current) {
+      waveBAnimation.current = animate(waveB, {
+        translateX: ['-50%', '0%'],
+        duration: 3500,
+        ease: 'linear',
+        loop: true,
+      })
+    } else {
+      waveBAnimation.current.play()
+    }
+  }
+
+  const pauseWaves = () => {
+    waveAAnimation.current?.pause()
+    waveBAnimation.current?.pause()
   }
 
   const syncActiveState = () => {
     const nextActive = interaction.current.hover || interaction.current.focus
-    if (interaction.current.active === nextActive) return
-    interaction.current.active = nextActive
-
     const liquid = liquidRef.current
     if (!liquid) return
 
     if (prefersReducedMotion()) {
       liquid.style.transform = nextActive ? 'translateY(0%)' : 'translateY(100%)'
-      waveAnimation.current?.pause()
+      pauseWaves()
       return
     }
 
-    fillAnimation.current?.pause()
+    if (nextActive) startWaves()
+
+    fillAnimation.current?.cancel()
     fillAnimation.current = animate(liquid, {
       translateY: nextActive ? '0%' : '100%',
-      duration: nextActive ? 640 : 440,
-      ease: nextActive ? 'outQuart' : 'inQuart',
+      duration: nextActive ? MOTION.duration.liquid : 560,
+      ease: nextActive ? MOTION.ease.liquid : 'inOutCubic',
+      onComplete: () => {
+        if (!interaction.current.hover && !interaction.current.focus) pauseWaves()
+      },
     })
-
-    if (nextActive) {
-      startWave()
-    } else {
-      waveAnimation.current?.pause()
-    }
   }
 
   const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerEnter?.(event)
-    if (disabled) return
+    if (disabled || event.pointerType === 'touch') return
     interaction.current.hover = true
     syncActiveState()
   }
@@ -121,7 +135,7 @@ export function LiquidFill({
       type="button"
       disabled={disabled}
       className={cn(
-        'group relative isolate inline-flex min-h-14 items-center justify-center overflow-hidden rounded-full border border-neon-mint bg-obsidian px-8 py-3 text-sm font-semibold tracking-[0.01em] text-pure-white shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)] transition-[box-shadow,border-color] duration-300 hover:shadow-[0_0_36px_-8px_rgba(0,220,130,0.45)] disabled:cursor-not-allowed disabled:opacity-50',
+        'group relative isolate inline-flex min-h-14 items-center justify-center overflow-hidden rounded-full border border-neon-mint bg-obsidian px-8 py-3 text-sm font-semibold tracking-[0.01em] text-pure-white shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)] transition-[box-shadow,border-color] duration-500 hover:border-ultraviolet/70 hover:shadow-[0_0_40px_-12px_rgba(168,85,247,0.55)] focus-visible:border-ultraviolet disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-neon-mint disabled:hover:shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)]',
         className,
       )}
       onPointerEnter={handlePointerEnter}
@@ -137,25 +151,52 @@ export function LiquidFill({
       >
         <span
           ref={liquidRef}
-          className="absolute inset-x-0 bottom-0 h-[200%] will-change-transform"
+          className="absolute inset-x-0 bottom-0 h-[calc(100%+1.5rem)] will-change-transform"
           style={{ transform: 'translateY(100%)' }}
         >
+          <span className="absolute inset-x-0 top-5 bottom-0 bg-[linear-gradient(180deg,#7c3aed_0%,#6d28d9_36%,#5b21b6_72%,#4c1d95_100%)]">
+            <span className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/10 to-transparent" />
+            <span className="absolute inset-x-4 bottom-3 h-px bg-white/10" />
+          </span>
+
           <svg
-            ref={waveRef}
+            ref={waveARef}
             viewBox="0 0 600 40"
             preserveAspectRatio="none"
-            className="absolute -top-px left-0 h-8 w-[200%] will-change-transform"
+            className="absolute -top-1 left-0 h-9 w-[200%] will-change-transform"
           >
             <path
-              d="M0 25 C 50 3 100 3 150 25 S 250 47 300 25 S 400 3 450 25 S 550 47 600 25 V 40 H 0 Z"
+              d="M0 24 C 25 8 50 8 75 24 S 125 40 150 24 S 200 8 225 24 S 275 40 300 24 S 350 8 375 24 S 425 40 450 24 S 500 8 525 24 S 575 40 600 24 V 40 H 0 Z"
               className="fill-ultraviolet"
             />
+            <path
+              d="M0 24 C 25 8 50 8 75 24 S 125 40 150 24 S 200 8 225 24 S 275 40 300 24 S 350 8 375 24 S 425 40 450 24 S 500 8 525 24 S 575 40 600 24"
+              fill="none"
+              stroke="rgba(255,255,255,0.38)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
-          <span className="absolute inset-x-0 top-6 bottom-0 bg-ultraviolet" />
+
+          <svg
+            ref={waveBRef}
+            viewBox="0 0 600 40"
+            preserveAspectRatio="none"
+            className="absolute -top-2 left-0 h-9 w-[200%] opacity-70 will-change-transform"
+          >
+            <path
+              d="M0 26 C 25 14 50 14 75 26 S 125 38 150 26 S 200 14 225 26 S 275 38 300 26 S 350 14 375 26 S 425 38 450 26 S 500 14 525 26 S 575 38 600 26 V 40 H 0 Z"
+              className="fill-[#6d28d9]"
+            />
+          </svg>
+
+          <span className="absolute -top-1 inset-x-0 h-px bg-white/25 blur-[0.5px]" />
         </span>
       </span>
 
-      <span className="relative z-10 flex items-center justify-center gap-2">{children}</span>
+      <span className="relative z-10 flex items-center justify-center gap-2 [text-shadow:0_1px_2px_rgba(9,11,16,0.45)]">
+        {children}
+      </span>
     </button>
   )
 }

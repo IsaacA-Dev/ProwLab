@@ -2,7 +2,20 @@ import { lstat, readdir } from 'node:fs/promises'
 import { extname, join, relative } from 'node:path'
 
 const root = process.cwd()
-const ignoredDirectories = new Set(['.git', 'node_modules', 'dist', 'dist-ssr'])
+/**
+ * `.agents`, `.taste-skill` y `.impeccable` son tooling local de diseño
+ * (skills y capturas), nunca forman parte del bundle ni del sitio publicado.
+ * El resto del proyecto sigue sujeto a la política cero rásters.
+ */
+const ignoredDirectories = new Set([
+  '.git',
+  '.agents',
+  '.taste-skill',
+  '.impeccable',
+  'node_modules',
+  'dist',
+  'dist-ssr',
+])
 const rasterExtensions = new Set([
   '.png',
   '.jpg',

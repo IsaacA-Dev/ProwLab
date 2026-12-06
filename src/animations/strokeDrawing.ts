@@ -2,7 +2,7 @@ import { animate, stagger, svg } from 'animejs'
 import type { EasingParam, JSAnimation, TargetsParam } from 'animejs'
 import { MOTION } from './presets'
 
-export interface DrawLineOptions {
+export interface DrawStrokeOptions {
   duration?: number
   delay?: number
   /** Retardo incremental entre cada path/stroke dibujable. */
@@ -12,14 +12,14 @@ export interface DrawLineOptions {
 }
 
 /**
- * Dibuja Line-Art con la técnica stroke-dashoffset que implementa
- * svg.createDrawable() de Anime.js.
+ * Dibuja un trazo con la técnica stroke-dashoffset que implementa
+ * svg.createDrawable() de Anime.js. Se usa para el check del MorphLoader.
  *
  * Los paths deben usar `fill="none"` y un `stroke` visible.
  */
-export function drawLineArt(
+export function drawStroke(
   targets: TargetsParam,
-  options: DrawLineOptions = {},
+  options: DrawStrokeOptions = {},
 ): JSAnimation {
   const {
     duration = MOTION.duration.draw,

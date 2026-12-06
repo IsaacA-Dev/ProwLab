@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { scrollToSection } from '../../lib/scrollToSection'
 import { cn } from '../../lib/cn'
@@ -17,41 +17,7 @@ function handleSectionClick(event: MouseEvent<HTMLAnchorElement>, href: string) 
 }
 
 export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
-  const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState<string | null>(null)
-  const progressRef = useRef<HTMLSpanElement>(null)
-
-  useEffect(() => {
-    let frame = 0
-
-    const update = () => {
-      frame = 0
-      const y = window.scrollY
-      const nextScrolled = y > 16
-      setScrolled((current) => (current === nextScrolled ? current : nextScrolled))
-
-      const doc = document.documentElement
-      const max = doc.scrollHeight - window.innerHeight
-      const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${progress})`
-      }
-    }
-
-    const requestUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', requestUpdate, { passive: true })
-    window.addEventListener('resize', requestUpdate)
-
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', requestUpdate)
-      window.removeEventListener('resize', requestUpdate)
-    }
-  }, [])
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return
@@ -61,6 +27,11 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
     ).filter((section): section is HTMLElement => section !== null)
 
     const visible = new Set<string>()
+    /**
+     * La banda de lectura ocupa el 2% central del viewport (46% a 48%).
+     * Es el punto donde una sección ya domina la mirada sin que la anterior
+     * haya desaparecido por completo. Sin scroll listener: solo cruces.
+     */
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -71,7 +42,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
         const current = NAV_ITEMS.find((item) => visible.has(item.href.slice(1)))
         setActive(current?.href ?? null)
       },
-      { rootMargin: '-42% 0px -50% 0px', threshold: 0 },
+      { rootMargin: '-46% 0px -52% 0px', threshold: 0 },
     )
 
     for (const section of sections) observer.observe(section)
@@ -79,21 +50,18 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
   }, [])
 
   return (
-    <header
-      data-scrolled={scrolled || undefined}
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500',
-        scrolled
-          ? 'border-pure-white/10 bg-obsidian/85 shadow-[0_22px_60px_-48px_rgba(0,0,0,0.95)] backdrop-blur-xl'
-          : 'border-transparent bg-obsidian/30 backdrop-blur-md',
-      )}
-    >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent">
+      <div
+        aria-hidden="true"
+        className="sc-nav-surface pointer-events-none absolute inset-0 border-b border-pure-white/10 bg-obsidian/85 shadow-[0_22px_60px_-48px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+      />
+
+      <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between gap-4 py-3.5">
           <a
             href="#hero"
             onClick={(event) => handleSectionClick(event, '#hero')}
-            className="flex min-h-11 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint"
+            className="flex min-h-11 items-center gap-2.5 rounded-lg transition-[scale] duration-150 ease-out-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint active:scale-[0.98]"
             aria-label="ProwLab, volver al inicio"
           >
             <img
@@ -125,7 +93,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
                     onClick={(event) => handleSectionClick(event, item.href)}
                     aria-current={isActive ? 'location' : undefined}
                     className={cn(
-                      'group relative flex min-h-11 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors duration-200',
+                      'group relative flex min-h-11 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors duration-150 ease-out-strong',
                       isActive
                         ? 'text-neon-mint'
                         : 'text-pure-white/50 hover:text-pure-white',
@@ -134,7 +102,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'size-1 rounded-full transition-all duration-300',
+                        'size-1 rounded-full transition-[background-color,box-shadow] duration-200 ease-out-strong',
                         isActive
                           ? 'bg-neon-mint shadow-[0_0_8px_rgba(0,220,130,0.8)]'
                           : 'bg-pure-white/20 group-hover:bg-pure-white/50',
@@ -149,7 +117,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
             <button
               type="button"
               onClick={onOpenSandbox}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/10 bg-pure-white/[0.03] px-3.5 py-2 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/65 transition-colors duration-200 hover:border-ultraviolet/35 hover:bg-ultraviolet/[0.06] hover:text-pure-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/10 bg-pure-white/[0.03] px-3.5 py-2 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/65 transition-[background-color,border-color,color,scale] duration-150 ease-out-strong hover:border-ultraviolet/35 hover:bg-ultraviolet/[0.06] hover:text-pure-white active:scale-[0.97]"
             >
               <span
                 aria-hidden="true"
@@ -173,7 +141,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
                 onClick={(event) => handleSectionClick(event, item.href)}
                 aria-current={isActive ? 'location' : undefined}
                 className={cn(
-                  'flex min-h-11 items-center justify-center gap-1.5 rounded-lg font-mono text-[9px] uppercase tracking-[0.1em] transition-colors',
+                  'flex min-h-11 items-center justify-center gap-1.5 rounded-lg font-mono text-[9px] uppercase tracking-[0.1em] transition-[color,scale] duration-150 ease-out-strong active:scale-[0.98]',
                   isActive ? 'text-neon-mint' : 'text-pure-white/45 hover:text-pure-white',
                 )}
               >
@@ -192,9 +160,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
 
       <span
         aria-hidden="true"
-        ref={progressRef}
-        className="absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-neon-mint via-neon-mint/70 to-ultraviolet"
-        style={{ transform: 'scaleX(0)' }}
+        className="sc-progress absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-neon-mint via-neon-mint/70 to-ultraviolet"
       />
     </header>
   )

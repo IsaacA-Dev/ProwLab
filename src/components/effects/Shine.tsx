@@ -2,7 +2,7 @@ import { animate } from 'animejs'
 import type { JSAnimation } from 'animejs'
 import { useEffect, useRef } from 'react'
 import type { FocusEvent, HTMLAttributes, PointerEvent } from 'react'
-import { prefersReducedMotion } from '../../animations'
+import { MOTION, prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 export interface ShineProps extends HTMLAttributes<HTMLDivElement> {
@@ -10,7 +10,10 @@ export interface ShineProps extends HTMLAttributes<HTMLDivElement> {
   autoPulse?: boolean
 }
 
-const SWEEP_KEYFRAMES = ['-260%', '560%'] as const
+const SWEEP_START = -260
+const SWEEP_END = 560
+const SWEEP_SPAN = SWEEP_END - SWEEP_START
+const HOVER_SWEEP = 620
 
 /**
  * Shine · reflejo cristalino diagonal.
@@ -31,20 +34,28 @@ export function Shine({
   const beamRef = useRef<HTMLSpanElement>(null)
   const autoAnimation = useRef<JSAnimation | null>(null)
   const hoverAnimation = useRef<JSAnimation | null>(null)
+  const beamPosition = useRef(SWEEP_START)
 
   useEffect(() => {
     autoAnimation.current?.cancel()
     autoAnimation.current = null
+    beamPosition.current = SWEEP_START
 
-    if (!autoPulse || prefersReducedMotion() || !beamRef.current) return
+    const beam = beamRef.current
+    if (beam) beam.style.transform = `translateX(${SWEEP_START}%)`
 
-    autoAnimation.current = animate(beamRef.current, {
-      translateX: [...SWEEP_KEYFRAMES],
-      duration: 1250,
+    if (!autoPulse || prefersReducedMotion() || !beam) return
+
+    autoAnimation.current = animate(beam, {
+      translateX: [`${SWEEP_START}%`, `${SWEEP_END}%`],
+      duration: 1000,
       delay: 1200,
       loop: true,
       loopDelay: 4800,
       ease: 'inOutSine',
+      onUpdate: (self) => {
+        beamPosition.current = SWEEP_START + self.iterationProgress * SWEEP_SPAN
+      },
     })
 
     return () => {
@@ -61,15 +72,32 @@ export function Shine({
   }, [])
 
   const sweep = () => {
-    if (prefersReducedMotion() || !beamRef.current) return
+    const beam = beamRef.current
+    if (prefersReducedMotion() || !beam) return
 
     autoAnimation.current?.pause()
     hoverAnimation.current?.cancel()
-    hoverAnimation.current = animate(beamRef.current, {
-      translateX: [...SWEEP_KEYFRAMES],
-      duration: 1050,
-      ease: 'inOutCubic',
+
+    // Si el haz ya terminó su recorrido (o descansa fuera de pantalla), el
+    // nuevo barrido empieza desde el borde; si va a mitad, continúa desde ahí
+    // sin retroceder visiblemente.
+    const from =
+      beamPosition.current >= SWEEP_END - 1 ? SWEEP_START : beamPosition.current
+    beamPosition.current = from
+    beam.style.transform = `translateX(${from}%)`
+
+    const distance = Math.max(0, SWEEP_END - from)
+    hoverAnimation.current = animate(beam, {
+      translateX: `${SWEEP_END}%`,
+      duration: Math.max(180, (distance / SWEEP_SPAN) * HOVER_SWEEP),
+      ease: MOTION.ease.enter,
+      onUpdate: (self) => {
+        beamPosition.current = from + self.progress * distance
+      },
       onComplete: () => {
+        beamPosition.current = SWEEP_START
+        beam.style.transform = `translateX(${SWEEP_START}%)`
+        hoverAnimation.current = null
         if (autoPulse) autoAnimation.current?.restart()
       },
     })
@@ -83,8 +111,8 @@ export function Shine({
 
   const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     onPointerLeave?.(event)
-    if (event.pointerType === 'touch') return
-    if (autoPulse) autoAnimation.current?.restart()
+    // El barrido en curso termina solo y reanuda el pulso automático; no se
+    // reinicia aquí para no solapar dos animaciones sobre el mismo haz.
   }
 
   const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
@@ -113,7 +141,7 @@ export function Shine({
         <span className="absolute inset-y-[-38%] left-0 w-[18%] rotate-[20deg]">
           <span
             ref={beamRef}
-            className="shine-beam block h-full w-full opacity-80 blur-[10px] will-change-transform"
+            className="shine-beam block h-full w-full opacity-80 blur-[10px]"
             style={{ transform: 'translateX(-260%)' }}
           />
         </span>

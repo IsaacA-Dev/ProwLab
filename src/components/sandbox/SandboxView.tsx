@@ -197,7 +197,7 @@ function SegmentedControl<T extends string>({
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              'rounded-full px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors duration-200',
+              'rounded-full px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.96]',
               value === option.value
                 ? 'bg-pure-white text-obsidian'
                 : 'text-pure-white/45 hover:text-pure-white',
@@ -228,7 +228,7 @@ function Switch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative h-7 w-12 shrink-0 rounded-full border transition-colors duration-200',
+        'relative h-7 w-12 shrink-0 rounded-full border transition-[background-color,border-color,scale] duration-150 ease-out-strong active:scale-[0.97]',
         checked
           ? 'border-neon-mint/50 bg-neon-mint/20'
           : 'border-pure-white/15 bg-pure-white/5',
@@ -236,7 +236,7 @@ function Switch({
     >
       <span
         className={cn(
-          'absolute top-1/2 size-5 -translate-y-1/2 rounded-full transition-all duration-200',
+          'absolute top-1/2 size-5 -translate-y-1/2 rounded-full transition-[translate,background-color,box-shadow] duration-200 ease-out-strong',
           checked
             ? 'translate-x-[1.55rem] bg-neon-mint shadow-[0_0_12px_rgba(0,220,130,0.6)]'
             : 'translate-x-1 bg-pure-white/40',
@@ -474,7 +474,7 @@ export function SandboxView() {
                 index="01"
                 name="Liquid Fill"
                 trigger="Hover / focus"
-                description="Dos crestas senoidales desfasadas suben con una curva orgánica de 760 ms. El cuerpo violeta profundo conserva el texto en contraste AA."
+                description="Dos crestas senoidales desfasadas suben con una curva orgánica de 520 ms. El cuerpo violeta profundo conserva el texto en contraste AA."
                 className="xl:col-span-2"
               >
                 <div className="flex w-full flex-col items-center gap-4 rounded-2xl border border-dashed border-pure-white/10 bg-obsidian/40 px-4 py-10">
@@ -514,7 +514,7 @@ export function SandboxView() {
                 index="03"
                 name="Shine"
                 trigger="Hover / pulse"
-                description="Un haz estrecho de 18% con blur contenido y mezcla screen cruza la superficie en 1.05 s. El pulso automático descansa entre barridos."
+                description="Un haz estrecho de 18% con blur contenido y mezcla screen cruza la superficie en 0.62 s. El pulso automático descansa entre barridos."
                 className="xl:col-span-2"
               >
                 <div className="w-full">
@@ -562,7 +562,7 @@ export function SandboxView() {
                 index="04"
                 name="Ripple"
                 trigger="Click / keyboard"
-                description="Relleno radial y aro fino desde el punto exacto del clic. Se expande en 900 ms, se desvanece sin cortes y se elimina del DOM."
+                description="Relleno radial y aro fino desde el punto exacto del clic. Se expande en 520 ms, se desvanece sin cortes y se elimina del DOM."
                 className="xl:col-span-3"
               >
                 <div className="flex w-full flex-col items-center gap-5">
@@ -585,7 +585,7 @@ export function SandboxView() {
                 index="05"
                 name="Morph to Loader"
                 trigger="Click"
-                description="El botón se contrae a 56px, gira 1.5 s y se expande a una píldora de éxito centrada. El wrapper reserva altura: cero CLS."
+                description="El botón se contrae a 56px, carga 1.2 s y se expande a una píldora de éxito centrada. El wrapper reserva altura: cero CLS."
                 className="xl:col-span-3"
               >
                 <div className="flex w-full flex-col items-center gap-5">
@@ -616,7 +616,7 @@ export function SandboxView() {
                     <button
                       type="button"
                       onClick={resetMorph}
-                      className="rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45 transition-colors hover:border-pure-white/25 hover:text-pure-white"
+                      className="rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45 transition-[color,border-color,scale] duration-150 ease-out-strong hover:border-pure-white/25 hover:text-pure-white active:scale-[0.97]"
                     >
                       Reset
                     </button>
@@ -704,7 +704,7 @@ export function SandboxView() {
                       alt=""
                       tone={TONES[index % TONES.length]}
                       reveal={inView}
-                      revealDelay={index * 60}
+                      revealDelay={index * 42 + (index % 2) * 16}
                       interactive
                       showAttribution
                       className="mt-3 flex-1"

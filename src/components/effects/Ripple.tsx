@@ -2,7 +2,7 @@ import { animate } from 'animejs'
 import type { JSAnimation } from 'animejs'
 import { useEffect, useRef } from 'react'
 import type { ButtonHTMLAttributes, KeyboardEvent, PointerEvent } from 'react'
-import { prefersReducedMotion } from '../../animations'
+import { MOTION, prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 const RIPPLE_COLORS = {
@@ -95,7 +95,7 @@ export function Ripple({
       let animation: JSAnimation | null = null
       animation = animate(node, {
         ...options,
-        ease: 'outCubic',
+        ease: MOTION.ease.enter,
         onComplete: () => {
           node.remove()
           if (animation) animationsRef.current.delete(animation)
@@ -105,14 +105,14 @@ export function Ripple({
     }
 
     animateNode(fill, {
-      scale: [0, 1],
+      scale: [0.06, 1],
       opacity: [0.82, 0.34, 0],
-      duration: 900,
+      duration: 520,
     })
     animateNode(core, {
       scale: [0.15, 1],
       opacity: [0.9, 0.44, 0],
-      duration: 640,
+      duration: 380,
     })
   }
 
@@ -138,10 +138,10 @@ export function Ripple({
       type="button"
       disabled={disabled}
       className={cn(
-        'group relative isolate inline-flex min-h-14 w-full items-center justify-center overflow-hidden text-sm font-semibold text-pure-white transition-[background-color,border-color,transform] duration-300 select-none disabled:pointer-events-none disabled:opacity-50',
+        'group relative isolate inline-flex min-h-14 w-full items-center justify-center overflow-hidden text-sm font-semibold text-pure-white transition-[background-color,border-color,scale] duration-150 ease-out-strong select-none disabled:pointer-events-none disabled:opacity-50',
         unstyled
-          ? 'bg-transparent p-0 text-left'
-          : 'rounded-2xl border border-pure-white/15 bg-petrol-green/40 px-6 py-3 hover:border-neon-mint/50 hover:bg-petrol-green/60 active:scale-[0.995]',
+          ? 'bg-transparent p-0 text-left active:scale-[0.997]'
+          : 'rounded-2xl border border-pure-white/15 bg-petrol-green/40 px-6 py-3 hover:border-neon-mint/50 hover:bg-petrol-green/60 active:scale-[0.985]',
         className,
       )}
       onPointerDown={handlePointerDown}

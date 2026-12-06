@@ -45,6 +45,18 @@ function silhouetteLabel(asset: PhyloPicAsset): string {
   return `Silueta de ${asset.commonName} (${asset.scientificName})`
 }
 
+/** Lee la escala actual para que un pulso reemplazado no salte a 1. */
+function readScale(node: HTMLElement): number {
+  const transform = window.getComputedStyle(node).transform
+  if (!transform || transform === 'none') return 1
+
+  try {
+    return new DOMMatrixReadOnly(transform).a || 1
+  } catch {
+    return 1
+  }
+}
+
 /**
  * Silueta PhyloPic editorial.
  *
@@ -67,7 +79,6 @@ export function PhyloPicSilhouette({
   parallax = 0,
   ghost = false,
 }: PhyloPicSilhouetteProps) {
-  const parallaxRef = useRef<HTMLDivElement>(null)
   const motionRef = useRef<HTMLDivElement>(null)
   const glowRef = useRef<HTMLDivElement>(null)
   const revealAnimation = useRef<JSAnimation | null>(null)
@@ -79,38 +90,17 @@ export function PhyloPicSilhouette({
     '--phylopic-src': `url("${src}")`,
   } as CSSProperties
 
-  useEffect(() => {
-    const node = parallaxRef.current
-    if (!node || !parallax || prefersReducedMotion()) return
-
-    let frame = 0
-    const update = () => {
-      frame = 0
-      // Se mide el figure padre (sin transform) para evitar feedback entre el
-      // rect transformado y el nuevo valor de paralaje.
-      const host = node.parentElement ?? node
-      const rect = host.getBoundingClientRect()
-      const viewportCenter = window.innerHeight / 2
-      const elementCenter = rect.top + rect.height / 2
-      const travel = viewportCenter + rect.height / 2
-      const ratio = Math.max(-1, Math.min(1, (elementCenter - viewportCenter) / travel))
-      node.style.setProperty('--phylopic-parallax', `${(ratio * parallax).toFixed(2)}px`)
-    }
-
-    const requestUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', requestUpdate, { passive: true })
-    window.addEventListener('resize', requestUpdate)
-
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', requestUpdate)
-      window.removeEventListener('resize', requestUpdate)
-    }
-  }, [parallax])
+  /**
+   * El parallax es puramente CSS: el transform se aplica al plano exterior
+   * (.phylopic-stage) y Anime.js conserva el plano interior (.phylopic-motion)
+   * para el reveal y el pulso. Cero listeners de scroll y cero conflicto.
+   */
+  const stageVariables = parallax
+    ? ({
+        ...maskVariables,
+        '--phylopic-drift': `${parallax}px`,
+      } as CSSProperties)
+    : maskVariables
 
   useEffect(() => {
     const node = motionRef.current
@@ -122,19 +112,19 @@ export function PhyloPicSilhouette({
     revealAnimation.current = null
     glowAnimation.current = null
 
-    if (!reveal) {
-      node.style.opacity = '0'
-      node.style.clipPath = 'inset(100% 0 0 0)'
-      node.style.transform = 'scale(0.965)'
-      glow.style.opacity = '0'
-      return
-    }
-
     if (prefersReducedMotion()) {
       node.style.opacity = '1'
       node.style.clipPath = 'inset(0% 0 0 0)'
       node.style.transform = 'scale(1)'
       glow.style.opacity = '1'
+      return
+    }
+
+    if (!reveal) {
+      node.style.opacity = '0'
+      node.style.clipPath = 'inset(100% 0 0 0)'
+      node.style.transform = 'scale(0.965)'
+      glow.style.opacity = '0'
       return
     }
 
@@ -170,11 +160,16 @@ export function PhyloPicSilhouette({
     const node = motionRef.current
     if (!node || !reveal || !pulseKey || prefersReducedMotion()) return
 
+    // Reemplazo limpio: el pulso nuevo arranca desde la escala visible del
+    // anterior y vuelve a 1, sin resetear a seco ni parpadear.
+    const from = readScale(node)
+    const peak = Math.max(1.03, from + 0.004)
+
     pulseAnimation.current?.cancel()
     pulseAnimation.current = animate(node, {
-      scale: [1, 1.035, 1],
-      duration: 780,
-      ease: 'inOutQuad',
+      scale: [from, peak, 1],
+      duration: 420,
+      ease: MOTION.ease.move,
     })
 
     return () => {
@@ -185,23 +180,23 @@ export function PhyloPicSilhouette({
 
   return (
     <figure
-      className={cn('phylopic-figure m-0 flex flex-col', className)}
+      className={cn(
+        'phylopic-figure m-0 flex flex-col',
+        interactive && 'phylopic-interactive',
+        className,
+      )}
       data-phylopic={asset.slug}
     >
       <div
-        ref={parallaxRef}
         role={decorative ? undefined : 'img'}
         aria-label={decorative ? undefined : (alt ?? silhouetteLabel(asset))}
         aria-hidden={decorative || undefined}
         className={cn(
           'phylopic-stage relative isolate h-full w-full overflow-hidden',
-          interactive && 'phylopic-interactive',
+          parallax > 0 && 'phylopic-scroll-plane',
           stageClassName,
         )}
-        style={{
-          ...maskVariables,
-          transform: 'translate3d(0, var(--phylopic-parallax, 0px), 0)',
-        }}
+        style={stageVariables}
       >
         {ghost ? (
           <div
@@ -228,7 +223,7 @@ export function PhyloPicSilhouette({
 
         <div
           ref={motionRef}
-          className="phylopic-motion absolute inset-0 origin-center will-change-transform"
+          className="phylopic-motion absolute inset-0 origin-center"
         >
           <div
             aria-hidden="true"

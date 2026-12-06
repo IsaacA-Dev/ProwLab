@@ -40,7 +40,7 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-title"
-      className="scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="scene-how-it-works scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeading
@@ -102,7 +102,13 @@ export function HowItWorksSection() {
             </div>
           </div>
 
-          <div className="grid gap-3 lg:order-1">
+          <div className="relative grid gap-3 lg:order-1 lg:pl-5">
+            <span
+              aria-hidden="true"
+              className="absolute top-2 bottom-2 left-0 hidden w-px overflow-hidden bg-pure-white/10 lg:block"
+            >
+              <span className="sc-step-rail__fill absolute inset-0 bg-gradient-to-b from-neon-mint via-neon-mint/70 to-neon-mint/15" />
+            </span>
             {STEPS.map((step, index) => {
               const active = activeStep === index
               return (
@@ -113,7 +119,7 @@ export function HowItWorksSection() {
                   aria-pressed={active}
                   onClick={() => selectStep(index)}
                   className={cn(
-                    'rounded-2xl border px-4 py-4 text-left transition-[border-color,background-color,transform] duration-300 active:scale-[0.995] sm:px-5',
+                    'rounded-2xl border px-4 py-4 text-left transition-[border-color,background-color] duration-200 ease-out-strong sm:px-5',
                     active
                       ? 'border-neon-mint/40 bg-neon-mint/[0.055]'
                       : 'border-pure-white/10 bg-obsidian/40 hover:border-pure-white/25 hover:bg-petrol-green/20',
@@ -122,7 +128,7 @@ export function HowItWorksSection() {
                   <span className="flex w-full items-start gap-4">
                     <span
                       className={cn(
-                        'flex size-9 shrink-0 items-center justify-center rounded-full border font-mono text-[9px] transition-colors duration-300',
+                        'flex size-9 shrink-0 items-center justify-center rounded-full border font-mono text-[9px] transition-colors duration-200 ease-out-strong',
                         active
                           ? 'border-neon-mint bg-neon-mint text-obsidian'
                           : 'border-pure-white/15 text-pure-white/45',
@@ -139,7 +145,7 @@ export function HowItWorksSection() {
                           aria-hidden="true"
                           viewBox="0 0 20 20"
                           className={cn(
-                            'size-4 shrink-0 transition-all duration-300',
+                            'size-4 shrink-0 transition-colors duration-200 ease-out-strong',
                             active ? 'text-neon-mint' : 'text-pure-white/25',
                           )}
                           fill="none"

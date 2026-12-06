@@ -36,6 +36,7 @@ export function LiquidFill({
   const waveAAnimation = useRef<JSAnimation | null>(null)
   const waveBAnimation = useRef<JSAnimation | null>(null)
   const interaction = useRef<InteractionState>({ hover: false, focus: false })
+  const filled = useRef(false)
 
   useEffect(() => {
     return () => {
@@ -81,7 +82,9 @@ export function LiquidFill({
   const syncActiveState = () => {
     const nextActive = interaction.current.hover || interaction.current.focus
     const liquid = liquidRef.current
-    if (!liquid) return
+    if (!liquid || nextActive === filled.current) return
+
+    filled.current = nextActive
 
     if (prefersReducedMotion()) {
       liquid.style.transform = nextActive ? 'translateY(0%)' : 'translateY(100%)'
@@ -91,11 +94,13 @@ export function LiquidFill({
 
     if (nextActive) startWaves()
 
+    // `cancel()` detiene el tween sin revertir el transform: el nuevo tween
+    // arranca desde la altura exacta en la que iba el líquido.
     fillAnimation.current?.cancel()
     fillAnimation.current = animate(liquid, {
       translateY: nextActive ? '0%' : '100%',
-      duration: nextActive ? MOTION.duration.liquid : 560,
-      ease: nextActive ? MOTION.ease.liquid : 'inOutCubic',
+      duration: nextActive ? MOTION.duration.liquid : MOTION.duration.liquidExit,
+      ease: nextActive ? MOTION.ease.liquid : MOTION.ease.liquidExit,
       onComplete: () => {
         if (!interaction.current.hover && !interaction.current.focus) pauseWaves()
       },
@@ -119,7 +124,9 @@ export function LiquidFill({
   const handleFocus = (event: FocusEvent<HTMLButtonElement>) => {
     onFocus?.(event)
     if (disabled) return
-    interaction.current.focus = true
+    // Solo el foco de teclado llena el tanque: en táctil el foco por tap no
+    // debe dejar el líquido "pegado" en estado hover.
+    interaction.current.focus = event.currentTarget.matches(':focus-visible')
     syncActiveState()
   }
 
@@ -135,7 +142,7 @@ export function LiquidFill({
       type="button"
       disabled={disabled}
       className={cn(
-        'group relative isolate inline-flex min-h-14 items-center justify-center overflow-hidden rounded-full border border-neon-mint bg-obsidian px-8 py-3 text-sm font-semibold tracking-[0.01em] text-pure-white shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)] transition-[box-shadow,border-color] duration-500 hover:border-ultraviolet/70 hover:shadow-[0_0_40px_-12px_rgba(168,85,247,0.55)] focus-visible:border-ultraviolet disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-neon-mint disabled:hover:shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)]',
+        'group relative isolate inline-flex min-h-14 items-center justify-center overflow-hidden rounded-full border border-neon-mint bg-obsidian px-8 py-3 text-sm font-semibold tracking-[0.01em] text-pure-white shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)] transition-[box-shadow,border-color,scale] duration-150 ease-out-strong hover:border-ultraviolet/70 hover:shadow-[0_0_40px_-12px_rgba(168,85,247,0.55)] focus-visible:border-ultraviolet active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-neon-mint disabled:hover:shadow-[0_0_28px_-14px_rgba(0,220,130,0.65)]',
         className,
       )}
       onPointerEnter={handlePointerEnter}

@@ -3,15 +3,17 @@ import { extname, join, relative } from 'node:path'
 
 const root = process.cwd()
 /**
- * `.agents`, `.taste-skill` y `.impeccable` son tooling local de diseño
- * (skills y capturas), nunca forman parte del bundle ni del sitio publicado.
- * El resto del proyecto sigue sujeto a la política cero rásters.
+ * `.agents`, `.taste-skill`, `.impeccable` y `.playwright-mcp` son tooling
+ * local de diseño y QA (skills, capturas y trazas), nunca forman parte del
+ * bundle ni del sitio publicado. El resto del proyecto sigue sujeto a la
+ * política cero rásters.
  */
 const ignoredDirectories = new Set([
   '.git',
   '.agents',
   '.taste-skill',
   '.impeccable',
+  '.playwright-mcp',
   'node_modules',
   'dist',
   'dist-ssr',

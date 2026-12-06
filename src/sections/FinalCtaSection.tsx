@@ -1,53 +1,60 @@
-import { animate, stagger } from 'animejs'
-import { useLayoutEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PHYLOPIC_ASSETS, phyloPicAssetUrl } from '../components/animals'
 import { MorphToLoader } from '../components/effects'
 import type { MorphStatus } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { prefersReducedMotion } from '../animations'
+import { cn } from '../lib/cn'
 
 const REPO_URL = 'https://github.com/IsaacA-Dev/ProwLab'
 const PORTFOLIO_URL = 'https://isaaca-dev.github.io/portfolio/'
 const TURTLE = PHYLOPIC_ASSETS[0]
 
-function LinkReveal({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
+const ACCESS_EXIT_MS = 160
 
-  useLayoutEffect(() => {
-    const node = ref.current
-    if (!node || prefersReducedMotion()) return
+export function FinalCtaSection() {
+  const [showAccess, setShowAccess] = useState(false)
+  const [leavingAccess, setLeavingAccess] = useState(false)
+  const accessTimer = useRef(0)
 
-    const links = node.querySelectorAll<HTMLElement>('[data-reveal-link]')
-    for (const link of links) {
-      link.style.opacity = '0'
-      link.style.transform = 'translateY(14px)'
-    }
-
-    const animation = animate(links, {
-      opacity: [0, 1],
-      translateY: [14, 0],
-      duration: 620,
-      delay: stagger(90, { start: 100 }),
-      ease: 'outExpo',
-    })
-
+  useEffect(() => {
     return () => {
-      animation.cancel()
+      if (accessTimer.current) window.clearTimeout(accessTimer.current)
     }
   }, [])
 
-  return <div ref={ref}>{children}</div>
-}
+  const handleMorphStatus = (status: MorphStatus) => {
+    if (accessTimer.current) {
+      window.clearTimeout(accessTimer.current)
+      accessTimer.current = 0
+    }
 
-export function FinalCtaSection() {
-  const [morphStatus, setMorphStatus] = useState<MorphStatus>('idle')
+    if (status === 'success') {
+      setShowAccess(true)
+      setLeavingAccess(false)
+      return
+    }
+
+    if (!showAccess) return
+
+    // El panel sale más rápido y más discreto de lo que entra. Si el morph
+    // vuelve a success antes del timeout, el handler cancela la salida.
+    setLeavingAccess(true)
+    accessTimer.current = window.setTimeout(
+      () => {
+        setShowAccess(false)
+        setLeavingAccess(false)
+        accessTimer.current = 0
+      },
+      prefersReducedMotion() ? 0 : ACCESS_EXIT_MS,
+    )
+  }
 
   return (
     <section
       id="final-cta"
       aria-labelledby="final-cta-title"
-      className="scroll-mt-32 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="scene-final scroll-mt-32 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="relative isolate overflow-hidden rounded-[2.5rem] border border-neon-mint/20 bg-petrol-green/15 px-5 py-16 text-center shadow-[0_40px_120px_-70px_rgba(0,220,130,0.45)] sm:px-10 sm:py-20">
@@ -60,6 +67,10 @@ export function FinalCtaSection() {
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(0,220,130,0.12),transparent_55%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="sc-final-focus pointer-events-none absolute inset-0"
           />
           <span
             aria-hidden="true"
@@ -85,16 +96,23 @@ export function FinalCtaSection() {
 
             <div className="mt-9">
               <MorphToLoader
-                onStatusChange={setMorphStatus}
+                onStatusChange={handleMorphStatus}
                 successLabel="Listo para explorar"
               >
                 Lanzar experimento
               </MorphToLoader>
             </div>
 
-            <div aria-live="polite" className="mt-6 min-h-48 sm:min-h-32">
-              {morphStatus === 'success' ? (
-                <LinkReveal>
+            <div aria-live="polite" className="mt-6 min-h-52 sm:min-h-36">
+              {showAccess ? (
+                <div
+                  data-leaving={leavingAccess || undefined}
+                  className={cn(
+                    'transition-[opacity,translate,scale] duration-300 ease-out-strong',
+                    'starting:opacity-0 starting:translate-y-2.5 starting:scale-[0.985]',
+                    'data-[leaving=true]:pointer-events-none data-[leaving=true]:opacity-0 data-[leaving=true]:translate-y-1.5 data-[leaving=true]:scale-[0.99] data-[leaving=true]:duration-150',
+                  )}
+                >
                   <div className="mx-auto max-w-lg rounded-2xl border border-neon-mint/25 bg-obsidian/70 p-4">
                     <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-neon-mint">
                       Accesos desbloqueados
@@ -104,26 +122,24 @@ export function FinalCtaSection() {
                     </p>
                     <div className="mt-4 flex flex-wrap justify-center gap-2">
                       <a
-                        data-reveal-link
                         href={REPO_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/15 px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/75 transition-colors hover:border-neon-mint/50 hover:text-neon-mint"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/15 px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/75 transition-[color,border-color,scale] duration-150 ease-out-strong hover:border-neon-mint/50 hover:text-neon-mint active:scale-[0.97]"
                       >
                         Ver repositorio <span aria-hidden="true">↗</span>
                       </a>
                       <a
-                        data-reveal-link
                         href={PORTFOLIO_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/15 px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/75 transition-colors hover:border-ultraviolet/50 hover:text-ultraviolet"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/15 px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/75 transition-[color,border-color,scale] duration-150 ease-out-strong hover:border-ultraviolet/50 hover:text-ultraviolet active:scale-[0.97]"
                       >
                         Abrir portafolio <span aria-hidden="true">↗</span>
                       </a>
                     </div>
                   </div>
-                </LinkReveal>
+                </div>
               ) : (
                 <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/35">
                   Completar el morph para desbloquear los accesos

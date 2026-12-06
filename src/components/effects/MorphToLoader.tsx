@@ -17,7 +17,6 @@ export interface MorphToLoaderProps extends ButtonHTMLAttributes<HTMLButtonEleme
 
 type ButtonMetrics = {
   width: number
-  height: number
   borderRadius: string
   paddingLeft: string
   paddingRight: string
@@ -36,7 +35,7 @@ const LOADER_SIZE = 56
 export function MorphToLoader({
   children,
   className,
-  loadDuration = 1500,
+  loadDuration = 1200,
   successLabel = 'Listo para explorar',
   onStatusChange,
   onClick,
@@ -53,8 +52,11 @@ export function MorphToLoader({
   const checkAnimation = useRef<JSAnimation | null>(null)
   const initialMetrics = useRef<ButtonMetrics | null>(null)
   const resetting = useRef(false)
+  const lastReportedStatus = useRef<MorphStatus | null>(null)
 
   useEffect(() => {
+    if (lastReportedStatus.current === status) return
+    lastReportedStatus.current = status
     onStatusChange?.(status)
   }, [status, onStatusChange])
 
@@ -69,10 +71,10 @@ export function MorphToLoader({
     if (status !== 'success' || prefersReducedMotion() || !checkRef.current) return
 
     checkAnimation.current = drawStroke(checkRef.current, {
-      duration: 460,
-      delay: 80,
+      duration: MOTION.duration.draw,
+      delay: 60,
       stagger: 0,
-      ease: 'outQuart',
+      ease: MOTION.ease.enter,
     })
 
     return () => {
@@ -94,7 +96,6 @@ export function MorphToLoader({
     if (!button) return
 
     button.style.removeProperty('width')
-    button.style.removeProperty('height')
     button.style.removeProperty('border-radius')
     button.style.removeProperty('padding-left')
     button.style.removeProperty('padding-right')
@@ -105,7 +106,14 @@ export function MorphToLoader({
     const metrics = initialMetrics.current
     setStatus('idle')
 
-    if (!button || !metrics) return
+    checkAnimation.current?.cancel()
+    morphAnimation.current?.cancel()
+    settleAnimation.current?.cancel()
+
+    if (!button || !metrics) {
+      clearSizingStyles()
+      return
+    }
 
     if (prefersReducedMotion()) {
       clearSizingStyles()
@@ -113,15 +121,14 @@ export function MorphToLoader({
     }
 
     resetting.current = true
-    morphAnimation.current?.cancel()
-    settleAnimation.current?.cancel()
     settleAnimation.current = animate(button, {
       width: metrics.width,
       borderRadius: metrics.borderRadius,
       paddingLeft: metrics.paddingLeft,
       paddingRight: metrics.paddingRight,
-      duration: MOTION.duration.morph,
-      ease: MOTION.ease.organic,
+      // Salida más corta y seca que la entrada: el usuario ya decidió volver.
+      duration: MOTION.duration.morphExit,
+      ease: MOTION.ease.enter,
       onComplete: () => {
         resetting.current = false
         clearSizingStyles()
@@ -149,7 +156,7 @@ export function MorphToLoader({
       width: targetWidth,
       borderRadius: 9999,
       duration: MOTION.duration.morph,
-      ease: MOTION.ease.organic,
+      ease: MOTION.ease.morph,
     })
   }, [status])
 
@@ -170,19 +177,16 @@ export function MorphToLoader({
     const computed = window.getComputedStyle(button)
     initialMetrics.current = {
       width: button.getBoundingClientRect().width,
-      height: button.getBoundingClientRect().height,
       borderRadius: computed.borderRadius,
       paddingLeft: computed.paddingLeft,
       paddingRight: computed.paddingRight,
     }
 
     button.style.width = `${initialMetrics.current.width}px`
-    button.style.height = `${initialMetrics.current.height}px`
     setStatus('loading')
 
     if (prefersReducedMotion()) {
       button.style.width = `${LOADER_SIZE}px`
-      button.style.height = `${LOADER_SIZE}px`
       button.style.borderRadius = '9999px'
       button.style.paddingLeft = '0px'
       button.style.paddingRight = '0px'
@@ -192,7 +196,6 @@ export function MorphToLoader({
     morphAnimation.current?.cancel()
     morphAnimation.current = animate(button, {
       width: LOADER_SIZE,
-      height: LOADER_SIZE,
       borderRadius: LOADER_SIZE / 2,
       paddingLeft: 0,
       paddingRight: 0,
@@ -219,7 +222,7 @@ export function MorphToLoader({
         }
         title={status === 'success' ? 'Haz clic para reiniciar' : undefined}
         className={cn(
-          'group relative inline-flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border px-7 font-sans text-sm font-semibold whitespace-nowrap tracking-[0.01em] transition-[background-color,border-color,box-shadow,color] duration-300 disabled:cursor-wait',
+          'group relative inline-flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border px-7 font-sans text-sm font-semibold whitespace-nowrap tracking-[0.01em] transition-[background-color,border-color,box-shadow,color,scale] duration-150 ease-out-strong active:scale-[0.98] disabled:cursor-wait disabled:active:scale-100',
           status === 'idle' &&
             'border-neon-mint/60 bg-petrol-green/40 text-pure-white hover:border-neon-mint hover:bg-petrol-green/60',
           status === 'loading' &&
@@ -234,7 +237,7 @@ export function MorphToLoader({
         <span
           aria-hidden={status !== 'idle' || undefined}
           className={cn(
-            'inline-flex items-center justify-center gap-2 transition-opacity duration-200',
+            'inline-flex items-center justify-center gap-2 transition-opacity duration-200 ease-out-strong',
             status === 'idle' ? 'opacity-100' : 'pointer-events-none absolute opacity-0',
           )}
         >
@@ -244,11 +247,15 @@ export function MorphToLoader({
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200',
+            'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-150 ease-out-strong',
             status === 'loading' ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <svg viewBox="0 0 24 24" fill="none" className="size-6 motion-safe:animate-spin">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="size-6 motion-safe:animate-spin motion-safe:[animation-duration:0.85s]"
+          >
             <circle
               cx="12"
               cy="12"
@@ -269,7 +276,7 @@ export function MorphToLoader({
         <span
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300',
+            'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ease-out-strong',
             status === 'success' ? 'opacity-100' : 'opacity-0',
           )}
         >

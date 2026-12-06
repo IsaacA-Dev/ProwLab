@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
 import { Shine } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
@@ -29,6 +30,10 @@ const METRICS = [
 const TONES = ['mint', 'ultraviolet', 'chrome'] as const
 
 export function SocialProofSection() {
+  const { ref: metricsRef, inView: metricsInView } = useInView<HTMLDivElement>({
+    threshold: 0.15,
+    rootMargin: '0px 0px -8% 0px',
+  })
   const { ref: galleryRef, inView } = useInView<HTMLDivElement>({
     threshold: 0.08,
     rootMargin: '0px 0px -8% 0px',
@@ -57,31 +62,41 @@ export function SocialProofSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div
+          ref={metricsRef}
+          className="mt-10 grid grid-cols-2 gap-3 xl:grid-cols-4"
+        >
           {METRICS.map((metric, index) => (
-            <Shine key={metric.value} className="h-full">
-              <div className="flex h-full flex-col p-5">
-                <div className="flex items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
-                  <span className="text-neon-mint">0{index + 1}</span>
-                  <span className="inline-flex items-center gap-1.5 text-pure-white/35">
-                    <span
-                      aria-hidden="true"
-                      className="size-1 rounded-full bg-neon-mint/70"
-                    />
-                    live
-                  </span>
+            <div
+              key={metric.value}
+              className="sc-reveal h-full"
+              data-inview={metricsInView || undefined}
+              style={{ '--sc-delay': `${index * 64}ms` } as CSSProperties}
+            >
+              <Shine className="h-full">
+                <div className="flex h-full flex-col p-5">
+                  <div className="flex items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
+                    <span className="text-neon-mint">0{index + 1}</span>
+                    <span className="inline-flex items-center gap-1.5 text-pure-white/35">
+                      <span
+                        aria-hidden="true"
+                        className="size-1 rounded-full bg-neon-mint/70"
+                      />
+                      live
+                    </span>
+                  </div>
+                  <p className="mt-9 font-display text-4xl font-semibold tracking-[-0.04em] text-pure-white sm:text-5xl">
+                    {metric.value}
+                  </p>
+                  <p className="mt-3 text-sm font-semibold text-pure-white/85">
+                    {metric.label}
+                  </p>
+                  <p className="mt-2 text-xs leading-5 text-pure-white/45">
+                    {metric.detail}
+                  </p>
                 </div>
-                <p className="mt-9 font-display text-4xl font-semibold tracking-[-0.04em] text-pure-white sm:text-5xl">
-                  {metric.value}
-                </p>
-                <p className="mt-3 text-sm font-semibold text-pure-white/85">
-                  {metric.label}
-                </p>
-                <p className="mt-2 text-xs leading-5 text-pure-white/45">
-                  {metric.detail}
-                </p>
-              </div>
-            </Shine>
+              </Shine>
+            </div>
           ))}
         </div>
 
@@ -95,7 +110,7 @@ export function SocialProofSection() {
                 Ocho siluetas, ocho fuentes.
               </h3>
               <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/35 sm:hidden">
-                Desliza · 08 especies →
+                Galería táctil · 08 fichas
               </p>
             </div>
             <p className="max-w-md font-mono text-[8px] leading-4 uppercase tracking-[0.12em] text-pure-white/35">
@@ -104,52 +119,61 @@ export function SocialProofSection() {
             </p>
           </div>
 
-          <div
-            ref={galleryRef}
-            role="region"
-            aria-label="Galería de especies PhyloPic"
-            tabIndex={0}
-            className="scrollbar-none mt-6 -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
-          >
-            {PHYLOPIC_ASSETS.map((asset, index) => (
-              <Shine
-                key={asset.slug}
-                className="h-full min-w-[78%] shrink-0 snap-start bg-petrol-green/10 sm:min-w-0"
-              >
-                <article className="group flex h-full flex-col p-4">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em]">
-                    <span className="text-neon-mint">
-                      PHYLO / {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="text-pure-white/30">SVG</span>
-                  </div>
+          <div className="sc-rail-shell relative mt-6 -mx-5 sm:mx-0">
+            <div aria-hidden="true" className="sc-rail-edge sc-rail-edge--left" />
+            <div aria-hidden="true" className="sc-rail-edge sc-rail-edge--right" />
 
-                  <div className="mt-4 flex items-baseline justify-between gap-2">
-                    <h4 className="font-display text-lg font-medium tracking-[-0.02em]">
-                      {asset.commonName}
-                    </h4>
-                    <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-pure-white/25">
-                      {asset.license.name}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 font-mono text-[9px] text-pure-white/40 italic">
-                    {asset.scientificName}
-                  </p>
+            <div
+              ref={galleryRef}
+              role="region"
+              aria-label="Galería de especies PhyloPic"
+              tabIndex={0}
+              className="sc-rail scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
+            >
+              {PHYLOPIC_ASSETS.map((asset, index) => (
+                <Shine
+                  key={asset.slug}
+                  className="h-full min-w-[78%] shrink-0 snap-start bg-petrol-green/10 sm:min-w-0"
+                >
+                  <article className="group flex h-full flex-col p-4">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em]">
+                      <span className="text-neon-mint">
+                        PHYLO / {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-pure-white/30">SVG</span>
+                    </div>
 
-                  <PhyloPicSilhouette
-                    asset={asset}
-                    alt=""
-                    tone={TONES[index % TONES.length]}
-                    reveal={inView}
-                    revealDelay={index * 70}
-                    interactive
-                    showAttribution
-                    className="mt-3 flex-1"
-                    stageClassName="aspect-[5/3]"
-                  />
-                </article>
-              </Shine>
-            ))}
+                    <div className="mt-4 flex items-baseline justify-between gap-2">
+                      <h4 className="font-display text-lg font-medium tracking-[-0.02em]">
+                        {asset.commonName}
+                      </h4>
+                      <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-pure-white/25">
+                        {asset.license.name}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[9px] text-pure-white/40 italic">
+                      {asset.scientificName}
+                    </p>
+
+                    <PhyloPicSilhouette
+                      asset={asset}
+                      alt=""
+                      tone={TONES[index % TONES.length]}
+                      reveal={inView}
+                      revealDelay={index * 42 + (index % 2) * 16}
+                      interactive
+                      showAttribution
+                      className="mt-3 flex-1"
+                      stageClassName="aspect-[5/3]"
+                    />
+                  </article>
+                </Shine>
+              ))}
+            </div>
+
+            <div aria-hidden="true" className="sc-rail-progress mx-5 mt-2 sm:hidden">
+              <span className="sc-rail-progress__fill" />
+            </div>
           </div>
 
           <p className="mt-4 font-mono text-[8px] uppercase tracking-[0.12em] text-pure-white/30">

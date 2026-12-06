@@ -34,7 +34,7 @@ export function ProblemSection() {
     <section
       id="problem"
       aria-labelledby="problem-title"
-      className="scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="scene-problem scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeading
@@ -45,15 +45,19 @@ export function ProblemSection() {
           className="max-w-3xl"
         />
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
-          <div className="flex flex-col">
+        <div className="mt-12 grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div className="sc-pin flex flex-col">
             <SpecimenStage
               label="Espécimen 02 / Vipera berus"
               meta="PhyloPic · duotono ultravioleta"
               figure="FIG. 02"
               className="h-full"
             >
-              <div ref={artRef} className="relative">
+              <div ref={artRef} className="sc-problem-art relative isolate">
+                <div
+                  aria-hidden="true"
+                  className="sc-problem-aura pointer-events-none absolute inset-0 -z-10"
+                />
                 <span
                   aria-hidden="true"
                   className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
@@ -87,9 +91,13 @@ export function ProblemSection() {
             </p>
           </div>
 
-          <div className="grid gap-4">
+          <div className="grid gap-4 lg:gap-6">
             {PROBLEMS.map((problem, index) => (
-              <GlowBorder key={problem.title} glowColor="purple" className="h-full">
+              <GlowBorder
+                key={problem.title}
+                glowColor="purple"
+                className="h-full lg:min-h-[15.5rem]"
+              >
                 <div className="flex h-full gap-4 p-5 sm:p-6">
                   <span className="font-mono text-[10px] text-ultraviolet">
                     0{index + 1}

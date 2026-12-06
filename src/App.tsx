@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from './animations'
 import { Navbar } from './components/site/Navbar'
 import { SandboxOverlay } from './components/site/SandboxOverlay'
 import { ScaleBackdrop } from './components/site/ScaleBackdrop'
@@ -12,13 +13,42 @@ import {
   SocialProofSection,
 } from './sections'
 
+const OVERLAY_EXIT_MS = 160
+
 function App() {
   const [sandboxOpen, setSandboxOpen] = useState(false)
-  const openSandbox = useCallback(() => setSandboxOpen(true), [])
-  const closeSandbox = useCallback(() => setSandboxOpen(false), [])
+  const [sandboxMounted, setSandboxMounted] = useState(false)
+  const closeTimer = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    }
+  }, [])
+
+  const openSandbox = useCallback(() => {
+    if (closeTimer.current) {
+      window.clearTimeout(closeTimer.current)
+      closeTimer.current = 0
+    }
+    setSandboxMounted(true)
+    setSandboxOpen(true)
+  }, [])
+
+  const closeSandbox = useCallback(() => {
+    setSandboxOpen(false)
+    if (closeTimer.current) window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(
+      () => {
+        setSandboxMounted(false)
+        closeTimer.current = 0
+      },
+      prefersReducedMotion() ? 0 : OVERLAY_EXIT_MS,
+    )
+  }, [])
 
   return (
-    <div className="relative min-h-svh overflow-x-hidden bg-obsidian text-pure-white">
+    <div className="relative min-h-svh overflow-x-clip bg-obsidian text-pure-white">
       <ScaleBackdrop />
 
       <a
@@ -46,7 +76,11 @@ function App() {
         </main>
       </div>
 
-      <SandboxOverlay open={sandboxOpen} onClose={closeSandbox} />
+      <SandboxOverlay
+        open={sandboxOpen}
+        mounted={sandboxMounted}
+        onClose={closeSandbox}
+      />
     </div>
   )
 }

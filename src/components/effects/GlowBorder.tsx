@@ -35,15 +35,23 @@ export function GlowBorder({
   ...props
 }: GlowBorderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null)
+  const edgeRef = useRef<HTMLDivElement>(null)
+  const auraRef = useRef<HTMLDivElement>(null)
   const target = useRef<Point>({ x: 0, y: 0 })
   const current = useRef<Point>({ x: 0, y: 0 })
   const frame = useRef(0)
 
   const write = (point: Point) => {
-    const node = surfaceRef.current
-    if (!node) return
-    node.style.setProperty('--mouse-x', `${point.x.toFixed(2)}px`)
-    node.style.setProperty('--mouse-y', `${point.y.toFixed(2)}px`)
+    const x = `${point.x.toFixed(2)}px`
+    const y = `${point.y.toFixed(2)}px`
+
+    // Las variables viven en las dos capas que las consumen, no en el
+    // contenedor: así el rAF no recalcula estilos de todo el contenido.
+    for (const node of [edgeRef.current, auraRef.current]) {
+      if (!node) continue
+      node.style.setProperty('--mouse-x', x)
+      node.style.setProperty('--mouse-y', y)
+    }
   }
 
   const stop = () => {
@@ -140,7 +148,7 @@ export function GlowBorder({
       {...props}
       ref={surfaceRef}
       className={cn(
-        'glow-border group relative h-full overflow-hidden rounded-3xl bg-pure-white/[0.08] p-px transition-transform duration-300 hover:-translate-y-0.5 focus-within:-translate-y-0.5',
+        'glow-border group relative h-full overflow-hidden rounded-3xl bg-pure-white/[0.08] p-px transition-[translate,scale] duration-200 ease-out-strong hover:-translate-y-0.5 focus-visible:-translate-y-0.5 has-[:focus-visible]:-translate-y-0.5',
         className,
       )}
       style={cssVariables}
@@ -152,6 +160,7 @@ export function GlowBorder({
       data-glow={glowColor}
     >
       <div
+        ref={edgeRef}
         aria-hidden="true"
         className="glow-border__edge pointer-events-none absolute inset-0 rounded-[inherit]"
       />
@@ -164,6 +173,7 @@ export function GlowBorder({
         }}
       >
         <div
+          ref={auraRef}
           aria-hidden="true"
           className="glow-border__aura pointer-events-none absolute inset-0"
         />

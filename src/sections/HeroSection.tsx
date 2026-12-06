@@ -22,16 +22,15 @@ export function HeroSection() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[8%] size-[38rem] rounded-full bg-neon-mint/[0.055] blur-[170px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[42%] -left-40 size-[30rem] rounded-full bg-ultraviolet/[0.06] blur-[160px]"
-      />
+        className="sc-hero-atmos pointer-events-none absolute inset-0"
+      >
+        <div className="absolute -top-24 right-[8%] size-[38rem] rounded-full bg-neon-mint/[0.055] blur-[170px]" />
+        <div className="absolute top-[42%] -left-40 size-[30rem] rounded-full bg-ultraviolet/[0.06] blur-[160px]" />
+      </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
-          <div className="max-w-2xl">
+          <div className="sc-hero-copy max-w-2xl">
             <div className="flex flex-wrap items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em]">
               <span aria-hidden="true" className="h-px w-8 bg-neon-mint/60" />
               <span className="text-neon-mint">ProwLab</span>
@@ -64,12 +63,12 @@ export function HeroSection() {
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-pure-white/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-pure-white/65 transition-colors duration-300 hover:border-pure-white/30 hover:text-pure-white"
+                className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-pure-white/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-pure-white/65 transition-[color,border-color,scale] duration-150 ease-out-strong hover:border-pure-white/30 hover:text-pure-white active:scale-[0.99]"
               >
                 Ver el código
                 <span
                   aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="transition-[translate] duration-200 ease-out-strong group-hover:translate-x-0.5"
                 >
                   ↗
                 </span>
@@ -101,7 +100,7 @@ export function HeroSection() {
             </dl>
           </div>
 
-          <div className="relative">
+          <div className="sc-hero-art relative">
             <div
               aria-hidden="true"
               className="absolute -inset-6 rounded-[3rem] bg-neon-mint/[0.06] blur-3xl"
@@ -136,7 +135,6 @@ export function HeroSection() {
                   pulseKey={artKey}
                   interactive
                   ghost
-                  parallax={20}
                   stageClassName="aspect-[4/3]"
                   className="w-full"
                 />
@@ -154,7 +152,7 @@ export function HeroSection() {
                 <button
                   type="button"
                   onClick={() => setArtKey((key) => key + 1)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/55 transition-colors hover:border-neon-mint/40 hover:text-neon-mint"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/55 transition-[color,border-color,scale] duration-150 ease-out-strong hover:border-neon-mint/40 hover:text-neon-mint active:scale-[0.97]"
                 >
                   Reanimar
                   <span aria-hidden="true">↻</span>
@@ -175,7 +173,7 @@ export function HeroSection() {
               aria-hidden="true"
               className="size-1.5 rounded-full bg-neon-mint shadow-[0_0_9px_#00dc82]"
             />
-            Scroll para explorar
+            Laboratorio en vivo
           </span>
           <span>08 siluetas · 05 efectos · 00 rásters</span>
           <span>Build 005 / ProwLab</span>

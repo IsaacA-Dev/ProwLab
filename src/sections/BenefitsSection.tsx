@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
 import { GlowBorder, Shine } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
@@ -104,7 +104,7 @@ function BenefitCard({
     return (
       <GlowBorder
         glowColor="mint"
-        className={cn('h-full cursor-pointer', benefit.span)}
+        className="h-full cursor-pointer active:scale-[0.997]"
         {...interactionProps}
       >
         {content}
@@ -114,7 +114,7 @@ function BenefitCard({
 
   return (
     <Shine
-      className={cn('h-full cursor-pointer bg-petrol-green/15', benefit.span)}
+      className="h-full cursor-pointer bg-petrol-green/15 transition-[scale] duration-150 ease-out-strong active:scale-[0.997]"
       {...interactionProps}
     >
       {content}
@@ -125,6 +125,10 @@ function BenefitCard({
 export function BenefitsSection() {
   const [pulseKey, setPulseKey] = useState(0)
   const { ref: artRef, inView } = useInView<HTMLDivElement>()
+  const { ref: bentoRef, inView: bentoInView } = useInView<HTMLDivElement>({
+    threshold: 0.1,
+    rootMargin: '0px 0px -8% 0px',
+  })
 
   const triggerPulse = () => setPulseKey((key) => key + 1)
 
@@ -132,7 +136,7 @@ export function BenefitsSection() {
     <section
       id="benefits"
       aria-labelledby="benefits-title"
-      className="scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="scene-benefits scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <SectionHeading
@@ -144,13 +148,17 @@ export function BenefitsSection() {
         />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-8">
-          <div className="lg:sticky lg:top-28">
+          <div className="sc-pin">
             <SpecimenStage
               label="Espécimen 03 / Chamaeleo chamaeleon"
               meta="PhyloPic · duotono mint"
               figure="FIG. 03"
             >
-              <div ref={artRef} className="relative">
+              <div ref={artRef} className="sc-benefits-art relative isolate">
+                <div
+                  aria-hidden="true"
+                  className="sc-benefits-aura pointer-events-none absolute inset-0 -z-10"
+                />
                 <span
                   aria-hidden="true"
                   className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
@@ -186,14 +194,23 @@ export function BenefitsSection() {
             </p>
           </div>
 
-          <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-6">
+          <div
+            ref={bentoRef}
+            className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-6"
+          >
             {BENEFITS.map((benefit, index) => (
-              <BenefitCard
+              <div
                 key={benefit.title}
-                index={index}
-                benefit={benefit}
-                onActivate={triggerPulse}
-              />
+                className={cn('sc-reveal h-full', benefit.span)}
+                data-inview={bentoInView || undefined}
+                style={{ '--sc-delay': `${index * 46}ms` } as CSSProperties}
+              >
+                <BenefitCard
+                  index={index}
+                  benefit={benefit}
+                  onActivate={triggerPulse}
+                />
+              </div>
             ))}
           </div>
         </div>

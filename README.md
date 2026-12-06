@@ -1,6 +1,6 @@
 # ProwLab
 
-Landing editorial y laboratorio interactivo de **fauna anatómica real** y micro-interacciones. Toda la ilustración viene de **PhyloPic**; todo el movimiento se escribe a mano con **Anime.js 5**. Sin una sola imagen rasterizada: ni JPG, ni PNG, ni WebP.
+Landing editorial y laboratorio interactivo de **fauna anatómica real** y micro-interacciones. Toda la ilustración viene de **PhyloPic**; las micro-interacciones se escriben a mano con **Anime.js 5** y la coreografía continua de scroll corre en **CSS nativo**. Sin una sola imagen rasterizada: ni JPG, ni PNG, ni WebP.
 
 **Demo:** https://isaaca-dev.github.io/ProwLab/
 
@@ -23,7 +23,7 @@ El laboratorio completo sigue disponible como overlay desde el botón **Sandbox*
 - **Vite 8** + **React 19**
 - **TypeScript 7**
 - **Tailwind CSS 4** con tokens Escama Cyber en `src/styles/index.css`
-- **Anime.js 5** para reveals, pulsos, morphing, ripple y paralaje contenido
+- **Anime.js 5** para reveals, pulsos, morphing y ripple; **CSS Scroll-Driven Animations** para profundidad, lectura y rail móvil
 - **Fontsource** con Space Grotesk, Inter y JetBrains Mono autoalojadas
 - **GitHub Actions + GitHub Pages**
 
@@ -75,12 +75,33 @@ Las siluetas viven en `public/phylopic/`, se descargan desde `_links.vectorFile`
 
 Cada ficha enlaza autor, licencia y URL de origen. El SVG se usa como `mask-image` sobre capas de gradiente; nunca se inyecta markup remoto ni se recurre a un ráster de respaldo.
 
+## Scroll-craft
+
+La landing completa un recorrido vertical continuo sin secuestrar el scroll. La arquitectura es deliberadamente pequeña:
+
+- **CSS Scroll-Driven Animations** (`animation-timeline`) para todo el movimiento continuo: barra de lectura, profundidad del Hero, escenarios sticky, corriente de lectura de los pasos y convergencia final.
+- **IntersectionObserver** para estados discretos: sección activa de la navbar y entradas escalonadas. No hay listeners de `scroll`.
+- **Cero rAF en reposo**: ningún controlador mantiene un bucle abierto. Las animaciones de Anime.js terminan y el glow de `GlowBorder` solo interpola mientras el puntero se mueve.
+- **Capas separadas**: el plano de scroll (`.sc-hero-*`, `.sc-problem-art`, `.phylopic-stage`) nunca es el nodo que recibe `pulseKey` o una animación de Anime.js (`.phylopic-motion`). Tampoco se mezclan utilidades `translate-*` / `scale-*` con el `transform` animado.
+- `overflow-x: clip` en el shell, no `overflow-x: hidden`, para no crear un scroll container anidado que congelaría los `view()` timelines.
+- **Fallback limpio**: sin `animation-timeline` la página queda en su estado final, estática y legible. La barra de progreso y los adornos del rail se ocultan; el contenido no.
+
+| Sección | Dispositivo de scroll | Qué cambia |
+| --- | --- | --- |
+| Hero | Planos de profundidad | Titular/CTA −22px y 72% de opacidad; escenario +34px y 88%; atmósfera +18px |
+| Social Proof | Entrada escalonada + rail | Métricas con 64ms de stagger; máscaras de borde y progreso horizontal del rail móvil |
+| Problem | Escenario sticky | La víbora se ancla mientras los tres dolores avanzan; aura ultravioleta y deriva de 24px |
+| Benefits | Sticky + pulso | El camaleón se desplaza 20px mientras el Bento entra; el pulso sigue viviendo en la capa interior |
+| How It Works | Corriente de lectura | Una línea vertical se llena con el progreso; el paso activo solo cambia al hacer clic |
+| FAQ | Quietud | Sin parallax ni fondos en movimiento; solo el reveal de entrada de la silueta |
+| Final CTA | Convergencia | Un halo de luz se concentra; el botón `MorphToLoader` no se mueve ni cambia de tamaño |
+
 ## Efectos
 
 | Efecto | Uso en la landing | Técnica |
 | --- | --- | --- |
-| `LiquidFill` | CTA del Hero | Dos crestas senoidales desfasadas + ascenso orgánico de 760 ms |
-| `Shine` | Métricas y fichas de especies | Haz diagonal estrecho + sweep de Anime.js |
+| `LiquidFill` | CTA del Hero | Dos crestas senoidales desfasadas + ascenso orgánico de 520 ms |
+| `Shine` | Métricas y fichas de especies | Haz diagonal estrecho + sweep cancelable de Anime.js |
 | `GlowBorder` | Problem y Benefits | Borde de 1px + aura con interpolación rAF de `--mouse-x` / `--mouse-y` |
 | `Ripple` | Pasos y FAQ | Relleno radial + aro desde el punto exacto del clic |
 | `MorphToLoader` | CTA final y Sandbox | Morph a spinner de 56px + píldora de éxito centrada sin CLS |
@@ -94,7 +115,7 @@ Todos respetan `prefers-reduced-motion`; los enlaces de navegación compensan la
 - Siluetas decorativas con `aria-hidden`; las informativas exponen un nombre accesible.
 - Atribuciones y licencias siempre enlazadas.
 - Estados de carga y éxito anunciados con `aria-live`.
-- Reduced motion: reveals instantáneos, sin paralaje, sin ripple y sin barridos automáticos.
+- Reduced motion: reveals instantáneos, sin parallax, sin ripple, sin barridos automáticos y sin ninguna animación ligada al scroll.
 
 ## Estructura
 

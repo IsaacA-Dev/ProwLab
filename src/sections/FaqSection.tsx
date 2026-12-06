@@ -91,7 +91,6 @@ export function FaqSection() {
                   pulseKey={pulseKey}
                   interactive
                   ghost
-                  parallax={9}
                   stageClassName="aspect-[4/3]"
                 />
                 <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
@@ -125,7 +124,7 @@ export function FaqSection() {
                 <div
                   key={item.question}
                   className={cn(
-                    'overflow-hidden rounded-2xl border bg-obsidian/45 transition-colors duration-300',
+                    'overflow-hidden rounded-2xl border bg-obsidian/45 transition-colors duration-200 ease-out-strong',
                     open
                       ? 'border-neon-mint/30'
                       : 'border-pure-white/10 hover:border-pure-white/20',
@@ -148,7 +147,7 @@ export function FaqSection() {
                         aria-hidden="true"
                         viewBox="0 0 20 20"
                         className={cn(
-                          'size-4 shrink-0 transition-transform duration-300',
+                          'size-4 shrink-0 transition-[rotate,color] duration-200 ease-in-out-strong',
                           open ? 'rotate-45 text-neon-mint' : 'text-pure-white/35',
                         )}
                         fill="none"
@@ -167,12 +166,17 @@ export function FaqSection() {
                     id={panelId}
                     aria-hidden={!open}
                     className={cn(
-                      'grid transition-[grid-template-rows] duration-300 ease-out',
+                      'grid transition-[grid-template-rows] duration-200 ease-out-strong',
                       open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
                     )}
                   >
                     <div className="overflow-hidden">
-                      <p className="px-4 pb-5 pl-[3rem] text-sm leading-6 text-pure-white/55 sm:px-5 sm:pl-[3.5rem]">
+                      <p
+                        className={cn(
+                          'px-4 pb-5 pl-[3rem] text-sm leading-6 text-pure-white/55 transition-opacity duration-200 ease-out-strong sm:px-5 sm:pl-[3.5rem]',
+                          open ? 'opacity-100' : 'opacity-0',
+                        )}
+                      >
                         {item.answer}
                       </p>
                     </div>

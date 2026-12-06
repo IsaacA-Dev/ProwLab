@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { SeaTurtleLowPoly } from '../components/animals'
+import { SEA_TURTLE_POLYGON_COUNT } from '../components/animals/lowpoly/seaTurtleMesh'
 import { LiquidFill } from '../components/effects'
 import { scrollToSection } from '../lib/scrollToSection'
 
@@ -114,7 +115,9 @@ export function HeroSection() {
                     />
                     Click para reensamblar
                   </span>
-                  <span className="text-pure-white/35">78 polígonos / física spring</span>
+                  <span className="text-pure-white/35">
+                    {SEA_TURTLE_POLYGON_COUNT} polígonos / física spring
+                  </span>
                 </div>
               </button>
             </div>

@@ -320,7 +320,7 @@ function App() {
                 id="sandbox-title"
                 className="mt-5 font-display text-6xl leading-[0.9] font-semibold tracking-[-0.06em] text-balance sm:text-7xl lg:text-8xl"
               >
-                Escama
+                Escama{' '}
                 <br />
                 <span className="bg-gradient-to-r from-neon-mint via-pure-white to-ultraviolet bg-clip-text text-transparent">
                   Cyber.

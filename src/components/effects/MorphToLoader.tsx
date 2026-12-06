@@ -1,29 +1,256 @@
-import type { PropsWithChildren } from 'react'
+import { animate } from 'animejs'
+import type { JSAnimation } from 'animejs'
+import { useEffect, useRef, useState } from 'react'
+import type { ButtonHTMLAttributes, MouseEvent } from 'react'
+import { drawLineArt, prefersReducedMotion } from '../../animations'
+import { cn } from '../../lib/cn'
 
-export interface MorphToLoaderProps extends PropsWithChildren {
-  className?: string
-  /** Reservado para orquestar morph SVG → loader. */
-  loading?: boolean
+export type MorphStatus = 'idle' | 'loading' | 'success'
+
+export interface MorphToLoaderProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Duración de la carga simulada. */
+  loadDuration?: number
+  onStatusChange?: (status: MorphStatus) => void
 }
 
+type ButtonMetrics = {
+  width: number
+  height: number
+  borderRadius: string
+  paddingLeft: string
+  paddingRight: string
+}
+
+const LOADER_SIZE = 56
+
 /**
- * Morph to Loader · componente reservado.
+ * Morph to Loader · botón que se contrae a un spinner y resuelve en éxito.
  *
- * Técnica prevista: morph entre dos paths SVG con svg.morphTo() de Anime.js,
- * seguido de un loader de trazo continuo. Requiere conservar la misma cantidad
- * de puntos en ambos paths o normalizarlos.
- *
- * No implementado en el paso 01.
+ * Anime.js anima width/height/radius/padding para el morph. El check final se
+ * dibuja con svg.createDrawable() reutilizando el helper de Line-Art.
  */
-export function MorphToLoader({ children, className, loading = false }: MorphToLoaderProps) {
+export function MorphToLoader({
+  children,
+  className,
+  loadDuration = 1500,
+  onStatusChange,
+  onClick,
+  disabled,
+  type = 'button',
+  ...props
+}: MorphToLoaderProps) {
+  const [status, setStatus] = useState<MorphStatus>('idle')
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const checkRef = useRef<SVGPathElement>(null)
+  const morphAnimation = useRef<JSAnimation | null>(null)
+  const checkAnimation = useRef<JSAnimation | null>(null)
+  const initialMetrics = useRef<ButtonMetrics | null>(null)
+  const resetting = useRef(false)
+
+  useEffect(() => {
+    onStatusChange?.(status)
+  }, [status, onStatusChange])
+
+  useEffect(() => {
+    if (status !== 'loading') return
+
+    const timeout = window.setTimeout(() => setStatus('success'), loadDuration)
+    return () => window.clearTimeout(timeout)
+  }, [loadDuration, status])
+
+  useEffect(() => {
+    if (status !== 'success' || prefersReducedMotion() || !checkRef.current) return
+
+    checkAnimation.current = drawLineArt(checkRef.current, {
+      duration: 460,
+      delay: 40,
+      stagger: 0,
+      ease: 'outQuart',
+    })
+
+    return () => {
+      checkAnimation.current?.cancel()
+      checkAnimation.current = null
+    }
+  }, [status])
+
+  useEffect(() => {
+    return () => {
+      morphAnimation.current?.cancel()
+      checkAnimation.current?.cancel()
+    }
+  }, [])
+
+  const clearSizingStyles = () => {
+    const button = buttonRef.current
+    if (!button) return
+
+    button.style.removeProperty('width')
+    button.style.removeProperty('height')
+    button.style.removeProperty('border-radius')
+    button.style.removeProperty('padding-left')
+    button.style.removeProperty('padding-right')
+  }
+
+  const reset = () => {
+    const button = buttonRef.current
+    const metrics = initialMetrics.current
+    setStatus('idle')
+
+    if (!button || !metrics) return
+
+    if (prefersReducedMotion()) {
+      clearSizingStyles()
+      return
+    }
+
+    resetting.current = true
+    morphAnimation.current?.pause()
+    morphAnimation.current = animate(button, {
+      width: metrics.width,
+      height: metrics.height,
+      borderRadius: metrics.borderRadius,
+      paddingLeft: metrics.paddingLeft,
+      paddingRight: metrics.paddingRight,
+      duration: 520,
+      ease: 'outQuart',
+      onComplete: () => {
+        resetting.current = false
+        clearSizingStyles()
+      },
+    })
+  }
+
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event)
+    if (disabled || event.defaultPrevented || resetting.current) return
+
+    if (status === 'success') {
+      reset()
+      return
+    }
+
+    if (status !== 'idle') return
+
+    const button = buttonRef.current
+    if (!button) return
+
+    const computed = window.getComputedStyle(button)
+    initialMetrics.current = {
+      width: button.getBoundingClientRect().width,
+      height: button.getBoundingClientRect().height,
+      borderRadius: computed.borderRadius,
+      paddingLeft: computed.paddingLeft,
+      paddingRight: computed.paddingRight,
+    }
+
+    button.style.width = `${initialMetrics.current.width}px`
+    button.style.height = `${initialMetrics.current.height}px`
+    setStatus('loading')
+
+    if (prefersReducedMotion()) {
+      button.style.width = `${LOADER_SIZE}px`
+      button.style.height = `${LOADER_SIZE}px`
+      button.style.borderRadius = '9999px'
+      button.style.paddingLeft = '0px'
+      button.style.paddingRight = '0px'
+      return
+    }
+
+    morphAnimation.current?.pause()
+    morphAnimation.current = animate(button, {
+      width: LOADER_SIZE,
+      height: LOADER_SIZE,
+      borderRadius: LOADER_SIZE / 2,
+      paddingLeft: 0,
+      paddingRight: 0,
+      duration: 620,
+      ease: 'inOutQuart',
+    })
+  }
+
   return (
-    <div
-      className={className}
+    <button
+      {...props}
+      ref={buttonRef}
+      type={type}
+      disabled={disabled || status === 'loading'}
+      onClick={handleClick}
+      aria-busy={status === 'loading'}
+      title={status === 'success' ? 'Haz clic para reiniciar' : undefined}
+      className={cn(
+        'group relative inline-grid h-14 place-items-center overflow-hidden rounded-2xl border px-7 font-sans text-sm font-semibold tracking-[0.01em] transition-[background-color,border-color,box-shadow,color] duration-300 disabled:cursor-wait',
+        status === 'idle' &&
+          'border-neon-mint/60 bg-petrol-green/40 text-pure-white hover:border-neon-mint hover:bg-petrol-green/60',
+        status === 'loading' &&
+          'border-ultraviolet/70 bg-ultraviolet/10 text-ultraviolet shadow-[0_0_34px_-10px_rgba(168,85,247,0.65)]',
+        status === 'success' &&
+          'border-neon-mint bg-neon-mint/10 text-neon-mint shadow-[0_0_34px_-10px_rgba(0,220,130,0.55)]',
+        className,
+      )}
       data-effect="morph-to-loader"
-      data-loading={loading}
-      aria-busy={loading || undefined}
+      data-state={status}
     >
-      {children}
-    </div>
+      <span
+        className={cn(
+          'col-start-1 row-start-1 flex items-center justify-center gap-2 transition-opacity duration-200',
+          status === 'idle' ? 'visible opacity-100' : 'invisible opacity-0',
+        )}
+      >
+        {children}
+      </span>
+
+      <span
+        aria-hidden="true"
+        className={cn(
+          'col-start-1 row-start-1 flex items-center justify-center transition-opacity duration-200',
+          status === 'loading' ? 'visible opacity-100' : 'invisible opacity-0',
+        )}
+      >
+        <svg viewBox="0 0 24 24" fill="none" className="size-6 motion-safe:animate-spin">
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeOpacity="0.22"
+          />
+          <path
+            d="M21 12a9 9 0 0 0-9-9"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+
+      <span
+        aria-hidden="true"
+        className={cn(
+          'col-start-1 row-start-1 flex items-center justify-center transition-opacity duration-200',
+          status === 'success' ? 'visible opacity-100' : 'invisible opacity-0',
+        )}
+      >
+        <svg viewBox="0 0 24 24" fill="none" className="size-6">
+          <path
+            ref={checkRef}
+            d="M4.5 12.5 9.5 17.5 19.5 6.5"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+
+      <span role="status" aria-live="polite" className="sr-only">
+        {status === 'loading'
+          ? 'Procesando'
+          : status === 'success'
+            ? 'Completado. Haz clic para reiniciar.'
+            : ''}
+      </span>
+    </button>
   )
 }

@@ -4,43 +4,48 @@ export { MorphToLoader } from './MorphToLoader'
 export { Ripple } from './Ripple'
 export { Shine } from './Shine'
 
-export type { GlowBorderProps } from './GlowBorder'
+export type { GlowBorderProps, GlowColor } from './GlowBorder'
 export type { LiquidFillProps } from './LiquidFill'
-export type { MorphToLoaderProps } from './MorphToLoader'
-export type { RippleProps } from './Ripple'
+export type { MorphStatus, MorphToLoaderProps } from './MorphToLoader'
+export type { RippleColor, RippleProps } from './Ripple'
 export type { ShineProps } from './Shine'
 
-/** Contrato de catálogo; la UI se implementará tras la aprobación. */
+/** Catálogo de micro-interacciones disponibles en el sandbox. */
 export const effectCatalog = [
   {
     id: 'liquid-fill',
     name: 'Liquid Fill',
     file: 'LiquidFill.tsx',
-    status: 'API reservada',
+    trigger: 'Hover · focus',
+    status: 'live',
   },
   {
     id: 'glow-border',
     name: 'Glow Border',
     file: 'GlowBorder.tsx',
-    status: 'API reservada',
+    trigger: 'Pointer move',
+    status: 'live',
   },
   {
     id: 'shine',
     name: 'Shine',
     file: 'Shine.tsx',
-    status: 'API reservada',
+    trigger: 'Hover · pulse',
+    status: 'live',
   },
   {
     id: 'ripple',
     name: 'Ripple',
     file: 'Ripple.tsx',
-    status: 'API reservada',
+    trigger: 'Click · keyboard',
+    status: 'live',
   },
   {
     id: 'morph-to-loader',
     name: 'Morph to Loader',
     file: 'MorphToLoader.tsx',
-    status: 'API reservada',
+    trigger: 'Click',
+    status: 'live',
   },
 ] as const
 

@@ -10,6 +10,8 @@ export interface PolygonRevealOptions {
   /** Retardo incremental entre polígonos. */
   stagger?: number
   from?: PolygonStaggerOrigin
+  /** Escala inicial de cada faceta. Más bajo = ensamblado más dramático. */
+  scaleFrom?: number
   ease?: EasingParam
   autoplay?: boolean
 }
@@ -29,13 +31,14 @@ export function staggerPolygons(
     delay = 0,
     stagger: staggerMs = MOTION.stagger.base,
     from = 'center',
+    scaleFrom = 0.86,
     ease = MOTION.ease.enter,
     autoplay = true,
   } = options
 
   return animate(targets, {
     opacity: [0, 1],
-    scale: [0.86, 1],
+    scale: [scaleFrom, 1],
     duration,
     delay: stagger(staggerMs, { from, start: delay }),
     ease,

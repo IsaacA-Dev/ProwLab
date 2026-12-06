@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import {
+  ChameleonLowPoly,
+  GeckoLineArt,
+  PHYLOPIC_ASSETS,
+  PhyloPicSilhouette,
+  SeaTurtleLowPoly,
+  TortoiseLineArt,
+  ViperLineArt,
+} from './components/animals'
+import {
   GlowBorder,
   LiquidFill,
   MorphToLoader,
@@ -247,12 +256,157 @@ function Switch({
   )
 }
 
+function TriggerButton({
+  children,
+  onClick,
+  tone = 'mint',
+}: {
+  children: ReactNode
+  onClick: () => void
+  tone?: 'mint' | 'purple'
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] transition-colors duration-200',
+        tone === 'purple'
+          ? 'border-ultraviolet/25 bg-ultraviolet/[0.06] text-ultraviolet hover:border-ultraviolet/60 hover:bg-ultraviolet/15'
+          : 'border-neon-mint/25 bg-neon-mint/[0.05] text-neon-mint hover:border-neon-mint/60 hover:bg-neon-mint/15',
+      )}
+    >
+      {children}
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3" fill="none">
+        <path
+          d="M3 8h10M9 4l4 4-4 4"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  )
+}
+
+function FaunaCard({
+  index,
+  name,
+  scientificName,
+  technique,
+  description,
+  className,
+  children,
+  footer,
+}: {
+  index: string
+  name: string
+  scientificName: string
+  technique: string
+  description: string
+  className?: string
+  children: ReactNode
+  footer: ReactNode
+}) {
+  return (
+    <article
+      className={cn(
+        'group relative flex min-h-[30rem] flex-col overflow-hidden rounded-3xl border border-pure-white/10 bg-petrol-green/15 p-5',
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
+        <span className="text-neon-mint">{index}</span>
+        <span className="text-pure-white/45">{technique}</span>
+      </div>
+
+      <div className="relative mt-4 flex min-h-64 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-pure-white/10 bg-obsidian/55 p-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 48%, rgba(0, 220, 130, 0.09), transparent 65%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-neon-mint/35 to-transparent"
+        />
+        <div className="relative w-full">{children}</div>
+      </div>
+
+      <div className="mt-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-display text-2xl font-medium tracking-[-0.03em] text-pure-white">
+            {name}
+          </h3>
+          <p className="font-mono text-[9px] tracking-[-0.02em] text-pure-white/40 italic">
+            {scientificName}
+          </p>
+        </div>
+        <p className="mt-2 text-xs leading-5 text-pure-white/50">{description}</p>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">{footer}</div>
+    </article>
+  )
+}
+
+function PlateControl({
+  active,
+  onChange,
+  count,
+}: {
+  active: number
+  onChange: (index: number) => void
+  count: number
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45">
+        Placa {String(active + 1).padStart(2, '0')}
+      </span>
+      <div
+        role="group"
+        aria-label="Seleccionar placa del caparazón"
+        className="inline-flex flex-wrap gap-1 rounded-full border border-pure-white/10 bg-obsidian/60 p-1"
+      >
+        {Array.from({ length: count }, (_, index) => (
+          <button
+            key={index}
+            type="button"
+            aria-pressed={active === index}
+            aria-label={`Iluminar placa ${index + 1}`}
+            onClick={() => onChange(index)}
+            className={cn(
+              'size-7 rounded-full font-mono text-[8px] transition-colors duration-200',
+              active === index
+                ? 'bg-neon-mint text-obsidian'
+                : 'text-pure-white/45 hover:text-pure-white',
+            )}
+          >
+            {String(index + 1).padStart(2, '0')}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function App() {
   const [glowColor, setGlowColor] = useState<GlowColor>('mint')
   const [shinePulse, setShinePulse] = useState(false)
   const [rippleColor, setRippleColor] = useState<RippleColor>('purple')
   const [morphStatus, setMorphStatus] = useState<MorphStatus>('idle')
   const [morphKey, setMorphKey] = useState(0)
+  const [turtleAssemblyKey, setTurtleAssemblyKey] = useState(0)
+  const [chameleonCamouflageKey, setChameleonCamouflageKey] = useState(0)
+  const [viperDrawKey, setViperDrawKey] = useState(0)
+  const [geckoDrawKey, setGeckoDrawKey] = useState(0)
+  const [geckoPulseKey, setGeckoPulseKey] = useState(0)
+  const [activePlate, setActivePlate] = useState(0)
 
   const resetMorph = () => {
     setMorphStatus('idle')
@@ -283,7 +437,7 @@ function App() {
             <div>
               <p className="font-display text-xl font-semibold tracking-[-0.03em]">ProwLab</p>
               <p className="font-mono text-[8px] uppercase tracking-[0.3em] text-pure-white/45">
-                Effects sandbox
+                Fauna + effects sandbox
               </p>
             </div>
           </div>
@@ -291,7 +445,7 @@ function App() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-2 rounded-full border border-neon-mint/25 bg-neon-mint/[0.06] px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-neon-mint">
               <span className="size-1.5 rounded-full bg-neon-mint shadow-[0_0_10px_#00dc82]" />
-              Paso 02 · live
+              Paso 03 · fauna live
             </span>
             <a
               href={REPO_URL}
@@ -328,16 +482,16 @@ function App() {
               </h1>
               <p className="mt-6 max-w-xl text-base leading-7 text-pure-white/60 sm:text-lg sm:leading-8">
                 Un sistema visual de piel sintética para ProwLab: obsidiana, neón y movimiento
-                preciso. Cinco micro-interacciones reales, cero animales y cero píxeles
-                rasterizados.
+                preciso. Cinco micro-interacciones y un bestiario de reptiles construido
+                enteramente con geometría vectorial. Cero píxeles rasterizados.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-2">
                 {[
                   '05 efectos en vivo',
+                  '05 reptiles propios',
+                  '04 siluetas PhyloPic',
                   '100% SVG / CSS',
-                  'Reduced-motion aware',
-                  'TypeScript strict',
                 ].map((item) => (
                   <span
                     key={item}
@@ -396,7 +550,7 @@ function App() {
                     <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/45">
                       build
                     </p>
-                    <p className="mt-1 font-mono text-[10px] text-neon-mint">002 / effects</p>
+                    <p className="mt-1 font-mono text-[10px] text-neon-mint">003 / fauna</p>
                   </div>
                   <p className="font-display text-2xl font-medium tracking-[-0.03em] text-ultraviolet">
                     prow_ag
@@ -629,10 +783,219 @@ function App() {
               </EffectCard>
             </div>
           </section>
+
+          <section
+            id="fauna"
+            aria-labelledby="fauna-title"
+            className="scroll-mt-8 border-t border-pure-white/10 py-14"
+          >
+            <SectionIntro
+              id="fauna-title"
+              index="03"
+              kicker="Fauna SVG Showcase"
+              title="Bestiario en geometría"
+              meta="05 propios · 04 PhyloPic"
+            />
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {['Low-Poly · 02', 'Line-Art · 03', 'PhyloPic · 04', '0 rásters'].map(
+                (item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-pure-white/10 bg-pure-white/[0.03] px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45"
+                  >
+                    {item}
+                  </span>
+                ),
+              )}
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-neon-mint">
+                  Bestiario propio
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-medium tracking-[-0.03em]">
+                  Cinco reptiles, una retícula
+                </h3>
+              </div>
+              <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
+                viewBox 0 0 640 480
+              </p>
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+              <FaunaCard
+                index="01 / LOW-POLY"
+                name="Tortuga marina"
+                scientificName="Chelonia mydas"
+                technique="Spring assembly"
+                description="Caparazón facetado en tonos menta, petróleo y ultravioleta. El ensamblado usa stagger con un spring físico de anime.js."
+                className="xl:col-span-3"
+                footer={
+                  <>
+                    <TriggerButton onClick={() => setTurtleAssemblyKey((key) => key + 1)}>
+                      Ensamblar
+                    </TriggerButton>
+                    <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
+                      spring · stagger
+                    </span>
+                  </>
+                }
+              >
+                <SeaTurtleLowPoly
+                  className="h-auto w-full"
+                  assemblyKey={turtleAssemblyKey}
+                />
+              </FaunaCard>
+
+              <FaunaCard
+                index="02 / LOW-POLY"
+                name="Camaleón"
+                scientificName="Chamaeleonidae"
+                technique="Camo wave"
+                description="Ojo ultravioleta y cuerpo facetado. Cada trigger recorre las facetas con una ola de color y regresa a la paleta base."
+                className="xl:col-span-3"
+                footer={
+                  <>
+                    <TriggerButton
+                      tone="purple"
+                      onClick={() => setChameleonCamouflageKey((key) => key + 1)}
+                    >
+                      Lanzar camuflaje
+                    </TriggerButton>
+                    <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
+                      mint · petrol · uv
+                    </span>
+                  </>
+                }
+              >
+                <ChameleonLowPoly
+                  className="h-auto w-full"
+                  camouflageKey={chameleonCamouflageKey}
+                />
+              </FaunaCard>
+
+              <FaunaCard
+                index="03 / LINE-ART"
+                name="Víbora"
+                scientificName="Viperidae"
+                technique="Line drawing"
+                description="Un único trazo continuo en ultravioleta. svg.createDrawable revela el cuerpo y luego la cabeza, el ojo y la lengua."
+                className="xl:col-span-2"
+                footer={
+                  <TriggerButton onClick={() => setViperDrawKey((key) => key + 1)}>
+                    Redibujar trazo
+                  </TriggerButton>
+                }
+              >
+                <ViperLineArt className="h-auto w-full" drawKey={viperDrawKey} />
+              </FaunaCard>
+
+              <FaunaCard
+                index="04 / LINE-ART"
+                name="Gecko"
+                scientificName="Gekko gecko"
+                technique="Motion path"
+                description="Trazos menta y una ruta punteada por la espina. El pulso luminoso viaja con createMotionPath desde la cola a la cabeza."
+                className="xl:col-span-2"
+                footer={
+                  <>
+                    <TriggerButton onClick={() => setGeckoDrawKey((key) => key + 1)}>
+                      Dibujar
+                    </TriggerButton>
+                    <TriggerButton
+                      tone="purple"
+                      onClick={() => setGeckoPulseKey((key) => key + 1)}
+                    >
+                      Pulso
+                    </TriggerButton>
+                  </>
+                }
+              >
+                <GeckoLineArt
+                  className="h-auto w-full"
+                  drawKey={geckoDrawKey}
+                  pulseKey={geckoPulseKey}
+                />
+              </FaunaCard>
+
+              <FaunaCard
+                index="05 / LINE-ART"
+                name="Tortuga terrestre"
+                scientificName="Testudines"
+                technique="Plate highlight"
+                description="Caparazón dividido en seis placas con data-segment. Cada botón ilumina una placa distinta, listo para conectarse a las FAQ."
+                className="md:col-span-2 xl:col-span-2"
+                footer={
+                  <PlateControl active={activePlate} onChange={setActivePlate} count={6} />
+                }
+              >
+                <TortoiseLineArt
+                  className="h-auto w-full"
+                  activePlate={activePlate}
+                  drawKey={0}
+                />
+              </FaunaCard>
+            </div>
+
+            <div className="mt-14 border-t border-pure-white/10 pt-10">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-ultraviolet">
+                    PhyloPic / local-first
+                  </p>
+                  <h3 className="mt-2 font-display text-2xl font-medium tracking-[-0.03em]">
+                    Cuatro siluetas reales
+                  </h3>
+                </div>
+                <p className="max-w-md text-xs leading-5 text-pure-white/45">
+                  SVG descargados desde <span className="text-pure-white/70">vectorFile</span>,
+                  optimizados con SVGO y registrados con UUID, atribución y licencia. Ninguna
+                  silueta se carga desde un ráster.
+                </p>
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {PHYLOPIC_ASSETS.map((asset, index) => (
+                  <article
+                    key={asset.slug}
+                    className="group flex flex-col rounded-2xl border border-pure-white/10 bg-petrol-green/15 p-4 transition-colors duration-300 hover:border-neon-mint/25"
+                  >
+                    <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em]">
+                      <span className="text-neon-mint">
+                        PHYLO / {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="text-pure-white/40">SVG local</span>
+                    </div>
+
+                    <div className="mt-4">
+                      <h4 className="font-display text-lg font-medium tracking-[-0.02em]">
+                        {asset.commonName}
+                      </h4>
+                      <p className="mt-0.5 font-mono text-[9px] text-pure-white/40 italic">
+                        {asset.scientificName}
+                      </p>
+                    </div>
+
+                    <PhyloPicSilhouette
+                      source={{ mode: 'local', asset }}
+                      className="mt-3 flex-1"
+                      imageClassName="invert opacity-85 transition-all duration-300 group-hover:scale-[1.03] group-hover:opacity-100"
+                    />
+                  </article>
+                ))}
+              </div>
+
+              <p className="mt-4 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
+                Atribución y licencia enlazadas bajo cada silueta · PhyloPic API v2
+              </p>
+            </div>
+          </section>
         </main>
 
         <footer className="flex flex-col justify-between gap-3 border-t border-pure-white/10 py-8 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45 sm:flex-row">
-          <p>ProwLab · Effects Sandbox · Paso 02</p>
+          <p>ProwLab · Fauna SVG Sandbox · Paso 03</p>
           <p>
             Signed by <span className="text-ultraviolet">prow_ag</span> · 0 rásters
           </p>

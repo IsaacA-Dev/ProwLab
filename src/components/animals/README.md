@@ -1,27 +1,33 @@
 # Sistema de animales SVG
 
-Tres técnicas, un mismo contrato de accesibilidad y cero píxeles rasterizados.
+Tres técnicas, un mismo viewBox (`0 0 640 480`), un contrato de accesibilidad y cero píxeles rasterizados.
+
+## Componentes
+
+| Archivo | Técnica | Animación |
+| --- | --- | --- |
+| `lowpoly/SeaTurtleLowPoly.tsx` | Polígonos Low-Poly | `staggerPolygons()` + spring de anime.js |
+| `lowpoly/ChameleonLowPoly.tsx` | Polígonos Low-Poly | Ola de camuflaje con timeline |
+| `lineart/ViperLineArt.tsx` | Paths continuos | `drawLineArt()` / `stroke-dashoffset` |
+| `lineart/GeckoLineArt.tsx` | Paths continuos | `drawLineArt()` + `svg.createMotionPath()` |
+| `lineart/TortoiseLineArt.tsx` | Paths + placas | Line draw + fill por `data-segment` |
+| `phylopic/PhyloPicSilhouette.tsx` | Silueta local/remota | Fade y soporte de atribución |
 
 ## Contratos
 
 - Todo SVG inline usa `AnimalSvgProps` y declara `title` si es informativo; si es decorativo, se renderiza con `aria-hidden`.
-- Los componentes no incrustan geometría definitiva en la lógica de animación: la geometría vive en registros/datos separados.
-- Los colores heredan `currentColor` siempre que sea posible para integrarse con los tokens de Tailwind.
-- Cada especie declara su `viewBox`; no se usan dimensiones rasterizadas.
-- Las animaciones se ejecutan fuera del componente visual, desde `src/animations/`, y respetan `prefersReducedMotion()`.
-
-## Técnicas
-
-| Carpeta | Técnica | Animación principal |
-| --- | --- | --- |
-| `lowpoly/` | Polígonos facetados | `staggerPolygons()` |
-| `lineart/` | Paths continuos | `drawLineArt()` (`stroke-dashoffset`) |
-| `phylopic/` | Siluetas anatómicas | fade / máscara; sin prometer Line-Art |
+- La geometría vive en datos declarativos junto al componente y las animaciones se orquestan desde `src/animations/`.
+- Los colores de fauna se centralizan en `palette.ts`; derivan de Escama Cyber y añaden tonos profundos para las facetas.
+- Las animaciones consultan `prefersReducedMotion()` y fijan el estado final sin reproducir movimiento.
+- `data-assemble` identifica polígonos animables; `data-camo` las facetas del camaleón.
+- Las placas de la tortuga usan `data-segment="0..5"` y pueden conectarse a un índice de FAQ.
+- La ruta del gecko usa `data-pulse-route`; el pulso usa `data-pulse`.
 
 ## PhyloPic
 
 - `client.ts`: integración con la API v2 (`vectorFile` es la única fuente permitida).
-- `manifest.ts`: registro local-first con atribución y licencia.
-- `PhyloPicSilhouette.tsx`: wrapper reservado para assets locales o UUID remotos.
+- `manifest.ts`: registro local-first con UUID, atribución y licencia.
+- `PhyloPicSilhouette.tsx`: muestra assets locales optimizados o resuelve un UUID remoto. Usa `<img>` con SVG (nunca se inyecta HTML remoto sin sanitización).
+- El wrapper puede invertirse con clases CSS para mostrarse sobre fondos oscuros.
 
-El SVG remoto no se inyectará con `dangerouslySetInnerHTML` sin sanitización. Hasta implementarla, el fallback remoto será un `<img>` apuntando al SVG (sigue siendo vectorial).
+Ver `public/phylopic/README.md` para las reglas de curaduría y el registro de licencias.

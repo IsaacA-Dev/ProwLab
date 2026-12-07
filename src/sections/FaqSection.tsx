@@ -84,6 +84,8 @@ export function FaqSection() {
               <SpecimenStage
                 label="Espécimen 05 / Testudo hermanni"
                 meta="Testudinidae · Carola Mauel / CC0 1.0"
+                sourceUrl={TORTOISE.sourceUrl}
+                licenseUrl={TORTOISE.license.url}
                 figure="FIG. 05"
               >
                 <div ref={artRef}>

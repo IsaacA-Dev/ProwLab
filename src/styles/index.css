@@ -30,9 +30,9 @@
   --color-ultraviolet: #a855f7;
 
   /* Tipografía técnica */
-  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Space Grotesk Variable", "Space Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono Fallback", ui-monospace, monospace;
 
   /* Radios permitidos; el resto de la escala no se usa en la landing */
   --radius-xs: 2px;
@@ -200,18 +200,19 @@
 
   .phylopic-sheen::after {
     position: absolute;
-    inset: -12% -75%;
+    inset: 0;
     content: '';
     background-image: linear-gradient(
       104deg,
-      transparent 34%,
-      rgb(255 255 255 / 0.04) 42%,
-      rgb(255 255 255 / 0.18) 50%,
-      rgb(255 255 255 / 0.05) 58%,
-      transparent 68%
+      transparent 0%,
+      transparent 41%,
+      rgb(255 255 255 / 0.18) 41%,
+      rgb(255 255 255 / 0.18) 59%,
+      transparent 59%,
+      transparent 100%
     );
     filter: blur(10px);
-    transform: translate3d(-38%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
     transition: transform 380ms var(--ease-out-strong);
   }
 
@@ -222,7 +223,7 @@
   }
 
   .phylopic-interactive:has(:focus-visible) .phylopic-sheen::after {
-    transform: translate3d(38%, 0, 0);
+    transform: translate3d(100%, 0, 0);
   }
 
   .phylopic-interactive:has(:focus-visible) .phylopic-fill {
@@ -235,7 +236,7 @@
     }
 
     .phylopic-interactive:hover .phylopic-sheen::after {
-      transform: translate3d(38%, 0, 0);
+      transform: translate3d(100%, 0, 0);
     }
 
     .phylopic-interactive:hover .phylopic-fill {

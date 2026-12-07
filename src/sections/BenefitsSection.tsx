@@ -183,12 +183,12 @@ export function BenefitsSection() {
 
         <div
           ref={bentoRef}
-          className="rule-top-strong mt-8 grid grid-cols-1 lg:mt-16 lg:grid-cols-12 lg:grid-rows-[240px_240px_200px]"
+          className="rule-top-strong mt-8 grid grid-cols-1 lg:mt-16 lg:grid-cols-12 lg:grid-rows-[256px_256px_200px]"
         >
           <div
             role="group"
             aria-label="Espécimen 03: Chamaeleo chamaeleon"
-            className="sc-reveal group relative flex h-full flex-col border-[color:var(--hairline)] py-6 transition-colors duration-200 ease-out-strong hover:bg-surface focus-within:bg-surface lg:col-span-4 lg:row-span-2 lg:border-r lg:border-b lg:py-6"
+            className="sc-reveal group relative flex h-full flex-col border-[color:var(--hairline)] py-6 transition-colors duration-200 ease-out-strong hover:bg-surface focus-within:bg-surface lg:col-span-4 lg:row-span-2 lg:border-r lg:border-b lg:pt-6 lg:pb-0"
             data-inview={bentoInView || undefined}
             onPointerEnter={handlePlatePointerEnter}
             onFocus={triggerPulse}
@@ -201,6 +201,8 @@ export function BenefitsSection() {
             <SpecimenStage
               label="Espécimen 03 / Chamaeleo chamaeleon"
               meta="Chamaeleonidae · Alex Slavenko / CC0 1.0"
+              sourceUrl={CHAMELEON.sourceUrl}
+              licenseUrl={CHAMELEON.license.url}
               figure="FIG. 03"
               className="flex-1"
             >
@@ -219,7 +221,7 @@ export function BenefitsSection() {
               </div>
             </SpecimenStage>
 
-            <div className="mt-3 flex items-end justify-between gap-4 pt-3">
+            <div className="mt-1 flex items-end justify-between gap-4 pt-1">
               <span className="type-meta text-ink-meta-text">Pulso reactivo</span>
               <PulseButton label="Chamaeleo chamaeleon" onActivate={triggerPulse} />
             </div>

@@ -162,19 +162,19 @@
 }
 
 /* ── Reveals de entrada · IO + animation, nunca scroll-scrub ────────────── */
-/* Base visible: si el JS o el observer no llegan, el contenido se lee. */
+/* Base visible: si el JS, el observer o un salto de scroll no llegan, el
+   contenido se lee. La animación solo se monta cuando el bloque ya entró. */
+.sc-reveal {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .sc-reveal {
+  .sc-reveal[data-inview] {
     animation-name: sc-reveal;
     animation-duration: var(--sc-duration, 460ms);
     animation-timing-function: var(--ease-out-strong);
     animation-delay: var(--sc-delay, 0ms);
     animation-fill-mode: both;
-    animation-play-state: paused;
-  }
-
-  .sc-reveal[data-inview] {
-    animation-play-state: running;
   }
 }
 
@@ -240,12 +240,12 @@
 @keyframes sc-hero-art {
   from {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 
   to {
     opacity: 0.92;
-    transform: translate3d(0, 20px, 0) scale(0.992);
+    transform: translate3d(0, 20px, 0);
   }
 }
 

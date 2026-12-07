@@ -31,6 +31,10 @@ export function SpecimenPlaceholder({
 export interface SpecimenStageProps {
   label: string
   meta: string
+  /** Ficha original del espécimen en PhyloPic. */
+  sourceUrl?: string
+  /** Texto legal de la licencia (CC0 / CC BY). */
+  licenseUrl?: string
   figure?: string
   children: ReactNode
   className?: string
@@ -41,6 +45,9 @@ export interface SpecimenStageProps {
    */
   variant?: SpecimenStageVariant
 }
+
+const PROVENANCE_LINK_CLASS =
+  'inline-flex min-h-11 shrink-0 items-center gap-1 font-mono text-[11px] leading-4 tracking-[0.08em] whitespace-nowrap text-ink-meta-text underline decoration-[var(--hairline)] decoration-1 underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-ink hover:decoration-[var(--hairline-strong)] focus-visible:text-ink focus-visible:decoration-[var(--hairline-strong)] sm:text-xs'
 
 const FIELD_BACKGROUND: CSSProperties = {
   backgroundImage:
@@ -57,6 +64,8 @@ const FIELD_BACKGROUND: CSSProperties = {
 export function SpecimenStage({
   label,
   meta,
+  sourceUrl,
+  licenseUrl,
   figure,
   children,
   className,
@@ -73,9 +82,37 @@ export function SpecimenStage({
           <p className="font-mono text-[11px] leading-4 uppercase tracking-[0.14em] text-ink-secondary sm:text-xs">
             {label}
           </p>
-          <p className="mt-1 font-mono text-[11px] leading-4 tracking-[0.04em] text-ink-meta-text sm:text-xs">
-            {meta}
-          </p>
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="min-w-0 break-words font-mono text-[11px] leading-4 tracking-[0.04em] text-ink-meta-text sm:text-xs">
+              {meta}
+            </p>
+            {sourceUrl || licenseUrl ? (
+              <span className="flex min-w-0 flex-wrap items-center gap-x-4">
+                {sourceUrl ? (
+                  <a
+                    href={sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={PROVENANCE_LINK_CLASS}
+                  >
+                    Origen
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ) : null}
+                {licenseUrl ? (
+                  <a
+                    href={licenseUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={PROVENANCE_LINK_CLASS}
+                  >
+                    Licencia
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ) : null}
+              </span>
+            ) : null}
+          </div>
         </div>
         <span className="tnum shrink-0 font-mono text-[11px] leading-4 uppercase tracking-[0.14em] text-ink-meta-text sm:text-xs">
           {figure ?? 'SVG / LOCAL'}

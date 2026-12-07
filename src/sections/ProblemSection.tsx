@@ -64,6 +64,8 @@ export function ProblemSection() {
             <SpecimenStage
               label="Espécimen 02 / Vipera berus"
               meta="Viperidae · Beth Reinke / CC0 1.0"
+              sourceUrl={VIPER.sourceUrl}
+              licenseUrl={VIPER.license.url}
               figure="FIG. 02"
             >
               <div className="sc-problem-art relative">
@@ -88,7 +90,7 @@ export function ProblemSection() {
               <button
                 type="button"
                 onClick={() => setArtKey((key) => key + 1)}
-                className="type-label inline-flex min-h-11 shrink-0 items-center gap-2 text-ink-secondary transition-colors duration-150 ease-out-strong hover:text-ink focus-visible:text-ink"
+                className="type-label inline-flex min-h-11 shrink-0 items-center gap-2 text-ink-secondary transition-colors duration-150 ease-out-strong hover:text-ink focus-visible:text-ink hover:underline focus-visible:underline decoration-1 underline-offset-4"
               >
                 Reanimar
                 <span aria-hidden="true">↻</span>

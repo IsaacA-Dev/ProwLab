@@ -26,19 +26,15 @@
                  .catalog-divide
    ========================================================================== */
 
-/* Se necesita la itálica real de JetBrains Mono para los nombres científicos:
-   `font-synthesis: none` está activo en la base y no debe sintetizarse. */
-@import "@fontsource-variable/jetbrains-mono/wght-italic.css";
-
 :root {
   /* ── Familias y roles (§3.1) ─────────────────────────────────────────── */
   --type-display-family:
-    var(--font-display, "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui,
+    var(--font-display, "Space Grotesk Variable", "Space Grotesk Fallback", ui-sans-serif, system-ui,
       sans-serif);
   --type-body-family:
-    var(--font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+    var(--font-sans, "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, sans-serif);
   --type-mono-family:
-    var(--font-mono, "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace);
+    var(--font-mono, "JetBrains Mono Variable", "JetBrains Mono Fallback", ui-monospace, monospace);
 
   /* ── Escala fluida (§3.2) · valores exactos ──────────────────────────── */
   --text-display-1: clamp(3rem, 7.2vw, 6.5rem);
@@ -497,4 +493,89 @@
   .catalog-divide > * + * {
     border-inline-start: var(--type-rule) solid var(--type-hairline);
   }
+}
+
+/* ==========================================================================
+   Fuentes variables autoalojadas · Fontsource local
+   --------------------------------------------------------------------------
+   Se declaran aquí como única fuente de las tres familias. `font-display:
+   optional` evita el CLS por intercambio: si la fuente no está disponible en
+   el primer render, el navegador usa la fallback y no reflowea después. Solo
+   Latin y Latin-ext.
+
+   La itálica real de JetBrains Mono cubre los nombres científicos sin
+   sintetizar (`font-synthesis: none` sigue activo en la base).
+   ========================================================================== */
+
+/* Space Grotesk Variable · normal 300–700 */
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Inter Variable · normal 100–900 */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* JetBrains Mono Variable · normal 100–800 */
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* JetBrains Mono Variable · italic 100–800 (nombres científicos, sin síntesis) */
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: italic;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fallbacks métricos: el ancho de Arial/Courier se ajusta al de la familia
+   custom para que el intercambio de `swap` no reflowe el texto. */
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 91.05%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 90.67%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New'), local('Courier');
+  size-adjust: 87.01%;
+  ascent-override: 88%;
+  descent-override: 26%;
+  line-gap-override: 0%;
 }

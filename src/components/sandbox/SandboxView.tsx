@@ -548,9 +548,14 @@ export function SandboxView() {
                   <p className="type-meta col-start-3 text-ink-meta-text sm:col-start-auto">
                     {asset.attribution}
                   </p>
-                  <p className="type-meta col-start-3 text-ink-meta-text sm:col-start-auto">
+                  <a
+                    href={asset.license.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="type-meta col-start-3 inline-flex min-h-11 items-center text-ink-secondary underline decoration-[color:var(--hairline-strong)] decoration-1 underline-offset-4 transition-colors hover:text-mint sm:col-start-auto"
+                  >
                     {asset.license.name}
-                  </p>
+                  </a>
                   <a
                     href={asset.sourceUrl}
                     target="_blank"

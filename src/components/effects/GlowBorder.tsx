@@ -4,8 +4,8 @@ import { prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 const GLOW_COLORS = {
-  mint: 'var(--color-neon-mint)',
-  purple: 'var(--color-ultraviolet)',
+  mint: 'var(--color-mint)',
+  purple: 'var(--color-violet)',
 } as const
 
 export type GlowColor = keyof typeof GLOW_COLORS
@@ -17,11 +17,13 @@ export interface GlowBorderProps extends HTMLAttributes<HTMLDivElement> {
 type Point = { x: number; y: number }
 
 /**
- * Glow Border · tarjeta con borde y aura que siguen el cursor.
+ * Glow Border · regla de 1 px con un aura de 240 px que sigue al cursor.
  *
- * Las coordenadas se interpolan en un rAF y se escriben como CSS custom
- * properties, sin re-renderizar React. En táctil y reduced motion el glow
- * queda centrado y visible, de modo que la tarjeta nunca se vea apagada.
+ * En reposo no hay aura ni rAF: la superficie se reduce a un hairline sobrio.
+ * El rAF solo existe mientras el puntero se mueve y se apaga al alcanzar el
+ * objetivo. Las variables `--mouse-x` y `--mouse-y` se escriben únicamente en
+ * la capa del aura, que es la única que las consume. En táctil o reduced
+ * motion no se crea ningún frame.
  */
 export function GlowBorder({
   children,
@@ -29,29 +31,22 @@ export function GlowBorder({
   glowColor = 'mint',
   onPointerMove,
   onPointerLeave,
-  onPointerDown,
-  onPointerUp,
-  style,
   ...props
 }: GlowBorderProps) {
   const surfaceRef = useRef<HTMLDivElement>(null)
-  const edgeRef = useRef<HTMLDivElement>(null)
   const auraRef = useRef<HTMLDivElement>(null)
   const target = useRef<Point>({ x: 0, y: 0 })
   const current = useRef<Point>({ x: 0, y: 0 })
   const frame = useRef(0)
 
   const write = (point: Point) => {
-    const x = `${point.x.toFixed(2)}px`
-    const y = `${point.y.toFixed(2)}px`
+    const aura = auraRef.current
+    if (!aura) return
 
-    // Las variables viven en las dos capas que las consumen, no en el
-    // contenedor: así el rAF no recalcula estilos de todo el contenido.
-    for (const node of [edgeRef.current, auraRef.current]) {
-      if (!node) continue
-      node.style.setProperty('--mouse-x', x)
-      node.style.setProperty('--mouse-y', y)
-    }
+    // La variable vive solo en la capa que la consume: el resto del contenido
+    // no recalcula estilos por el movimiento del puntero.
+    aura.style.setProperty('--mouse-x', `${point.x.toFixed(2)}px`)
+    aura.style.setProperty('--mouse-y', `${point.y.toFixed(2)}px`)
   }
 
   const stop = () => {
@@ -70,6 +65,7 @@ export function GlowBorder({
     }
     write(current.current)
 
+    // El frame se detiene en cuanto la diferencia deja de ser visible.
     if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
       frame.current = window.requestAnimationFrame(tick)
     } else {
@@ -118,29 +114,20 @@ export function GlowBorder({
   const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     onPointerLeave?.(event)
     const node = surfaceRef.current
-    if (!node || prefersReducedMotion()) return
+    if (!node || event.pointerType === 'touch' || prefersReducedMotion()) return
     animateTo(centerOf(node))
   }
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    onPointerDown?.(event)
-    if (prefersReducedMotion()) return
-    animateTo(pointFromEvent(event))
-  }
-
-  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    onPointerUp?.(event)
-    if (event.pointerType !== 'touch' || prefersReducedMotion()) return
-    const node = surfaceRef.current
-    if (!node) return
-    animateTo(centerOf(node))
-  }
-
-  const cssVariables = {
+  const auraStyle = {
     '--glow-color': GLOW_COLORS[glowColor],
     '--mouse-x': '50%',
     '--mouse-y': '50%',
-    ...style,
+    background:
+      'radial-gradient(240px circle at var(--mouse-x) var(--mouse-y), color-mix(in srgb, var(--glow-color) 6%, transparent), transparent 72%)',
+  } as CSSProperties
+
+  const ruleStyle = {
+    background: `linear-gradient(90deg, transparent, color-mix(in srgb, ${GLOW_COLORS[glowColor]} 55%, transparent), transparent)`,
   } as CSSProperties
 
   return (
@@ -148,45 +135,34 @@ export function GlowBorder({
       {...props}
       ref={surfaceRef}
       className={cn(
-        'glow-border group relative h-full overflow-hidden rounded-3xl bg-pure-white/[0.08] p-px transition-[translate,scale] duration-200 ease-out-strong hover:-translate-y-0.5 focus-visible:-translate-y-0.5 has-[:focus-visible]:-translate-y-0.5',
+        'group relative isolate border-t border-[color:var(--hairline)] transition-[border-color,background-color] duration-200 ease-out-strong',
+        'focus-within:[border-color:var(--hairline-strong)]',
+        'motion-safe:hover:[border-color:var(--hairline-strong)]',
         className,
       )}
-      style={cssVariables}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
       data-effect="glow-border"
       data-glow={glowColor}
     >
-      <div
-        ref={edgeRef}
+      <span
         aria-hidden="true"
-        className="glow-border__edge pointer-events-none absolute inset-0 rounded-[inherit]"
+        className="glow-border__rule pointer-events-none absolute inset-x-0 top-0 z-10 h-px opacity-0 transition-opacity duration-200 ease-out-strong motion-safe:group-hover:opacity-100 motion-safe:pointer-fine:group-focus-visible:opacity-100 motion-safe:pointer-fine:group-has-[:focus-visible]:opacity-100"
+        style={ruleStyle}
       />
 
       <div
-        className="relative h-full overflow-hidden rounded-[inherit]"
-        style={{
-          backgroundColor:
-            'color-mix(in oklab, var(--color-petrol-green) 34%, var(--color-obsidian))',
-        }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div
           ref={auraRef}
-          aria-hidden="true"
-          className="glow-border__aura pointer-events-none absolute inset-0"
+          className="glow-border__aura absolute inset-0 opacity-0 transition-opacity duration-200 ease-out-strong motion-safe:group-hover:opacity-100 motion-safe:pointer-fine:group-focus-visible:opacity-100 motion-safe:pointer-fine:group-has-[:focus-visible]:opacity-100"
+          style={auraStyle}
         />
-        <div
-          aria-hidden="true"
-          className="glow-border__hairline pointer-events-none absolute inset-x-0 top-0 h-px"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-pure-white/10 to-transparent"
-        />
-        <div className="relative z-10 h-full">{children}</div>
       </div>
+
+      <div className="relative z-[1]">{children}</div>
     </div>
   )
 }

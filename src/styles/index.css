@@ -1,19 +1,42 @@
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./typography.css";
+@import "./motion.css";
+@import "./responsive.css";
 
 @theme {
-  /* Escama Cyber · paleta oficial */
+  /* Escama Cyber · materia mate (85 %) */
   --color-obsidian: #090b10;
+  --color-surface: #0e1218;
+  --color-surface-hover: #131820;
+  --color-ink: #f4f6f8;
+  --color-ink-secondary: #9aa4b2;
+  --color-ink-meta: #647082;
+  --color-ink-meta-text: #8a94a3;
+
+  /* Petróleo (12 %) */
+  --color-petrol: #0d3b2e;
+  --color-petrol-surface: #0b1f1d;
+  --color-petrol-deep: #07130f;
+
+  /* Acento (3 %) */
+  --color-mint: #00dc82;
+  --color-violet: #a855f7;
+
+  /* Alias heredados · mismo valor que los tokens nuevos */
+  --color-pure-white: #f4f6f8;
   --color-neon-mint: #00dc82;
   --color-petrol-green: #0d3b2e;
   --color-ultraviolet: #a855f7;
-  --color-pure-white: #ffffff;
 
   /* Tipografía técnica */
   --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 
-  --radius-card: 1.5rem;
+  /* Radios permitidos; el resto de la escala no se usa en la landing */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
 
   /* Movimiento · curvas fuertes con intención (Emil Kowalski) */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -24,7 +47,9 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
+    background-color: var(--color-obsidian);
   }
 
   button,
@@ -44,7 +69,7 @@
     min-width: 320px;
     margin: 0;
     background-color: var(--color-obsidian);
-    color: var(--color-pure-white);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -53,24 +78,23 @@
   }
 
   ::selection {
-    background-color: var(--color-neon-mint);
+    background-color: var(--color-mint);
     color: var(--color-obsidian);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-neon-mint);
-    outline-offset: 3px;
+    outline: var(--focus-width) solid var(--color-mint);
+    outline-offset: var(--focus-offset);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-petrol-green) 62%, var(--color-neon-mint))
-      var(--color-obsidian);
+    scrollbar-color: var(--color-scrollbar-thumb) var(--color-obsidian);
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -78,23 +102,42 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    border: 2px solid var(--color-obsidian);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-petrol-green) 55%, var(--color-neon-mint));
+    border: 0;
+    border-radius: 0;
+    background: var(--color-scrollbar-thumb);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-neon-mint);
+    background: var(--color-scrollbar-thumb-hover);
   }
 
   input,
   textarea,
   [contenteditable='true'] {
-    caret-color: var(--color-neon-mint);
+    caret-color: var(--color-mint);
   }
 }
 
 @layer components {
+  /* ── Contenedor editorial · caja máxima 1312 px con gutter incluido ───── */
+  .container-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* ── Textura de escamas · una tinta, disuelta antes del pie ───────────── */
+  .texture-scales {
+    -webkit-mask-image: var(--texture-mask);
+    mask-image: var(--texture-mask);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+  }
+
   /* ── PhyloPic: el SVG local actúa como máscara, nunca como imagen ─────── */
   .phylopic-mask {
     -webkit-mask-image: var(--phylopic-src);
@@ -107,37 +150,43 @@
     mask-size: contain;
   }
 
+  /* Duotonos de lámina: tinta, hueso y petróleo. Nunca neón de relleno. */
   .phylopic-tone-mint {
     background-image: linear-gradient(
       152deg,
-      #f4fff9 0%,
-      #b8ffe0 16%,
-      #00dc82 46%,
-      #0d3b2e 84%,
-      #061f18 100%
+      #f4f6f8 0%,
+      #c9d2cc 22%,
+      #6e8a80 46%,
+      #17342c 78%,
+      #0b1f1d 100%
     );
   }
 
   .phylopic-tone-ultraviolet {
     background-image: linear-gradient(
       152deg,
-      #fbf5ff 0%,
-      #e9d5ff 15%,
-      #a855f7 46%,
-      #4c1d95 84%,
-      #1e1033 100%
+      #e7e3ec 0%,
+      #b4aebd 24%,
+      #6b6475 50%,
+      #2a2630 78%,
+      #141218 100%
     );
   }
 
   .phylopic-tone-chrome {
     background-image: linear-gradient(
       152deg,
-      #f3fffb 0%,
-      #b9d6cc 18%,
-      #5d7f74 42%,
-      #1d3a31 68%,
-      #0d3b2e 100%
+      #c9d2cc 0%,
+      #7c948a 24%,
+      #2e5a4a 52%,
+      #0d3b2e 78%,
+      #07130f 100%
     );
+  }
+
+  /* El resplandor difuso de la silueta queda fuera del sistema. */
+  .phylopic-glow {
+    opacity: 0;
   }
 
   .phylopic-fill {
@@ -156,28 +205,20 @@
     background-image: linear-gradient(
       104deg,
       transparent 34%,
-      rgba(255, 255, 255, 0.06) 42%,
-      rgba(255, 255, 255, 0.58) 50%,
-      rgba(255, 255, 255, 0.1) 58%,
+      rgb(255 255 255 / 0.04) 42%,
+      rgb(255 255 255 / 0.18) 50%,
+      rgb(255 255 255 / 0.05) 58%,
       transparent 68%
     );
+    filter: blur(10px);
     transform: translate3d(-38%, 0, 0);
     transition: transform 380ms var(--ease-out-strong);
   }
 
-  .phylopic-grain {
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      transparent 28%,
-      rgba(9, 11, 16, 0.32) 100%
-    );
-    mix-blend-mode: soft-light;
-    opacity: 0.55;
-  }
+  /* Sin grano en la silueta: la única textura del sitio es .texture-scales. */
 
   .phylopic-interactive:has(:focus-visible) .phylopic-sheen {
-    opacity: 0.9;
+    opacity: 0.6;
   }
 
   .phylopic-interactive:has(:focus-visible) .phylopic-sheen::after {
@@ -190,7 +231,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .phylopic-interactive:hover .phylopic-sheen {
-      opacity: 0.9;
+      opacity: 0.6;
     }
 
     .phylopic-interactive:hover .phylopic-sheen::after {
@@ -202,40 +243,30 @@
     }
   }
 
-  /* ── Glow Border: aro fino + aura interior, con fallback táctil ──────── */
+  /* ── Glow Border: borde de 1 px + halo de 240 px al 6 %, sin elevación ── */
   .glow-border__edge {
     background:
       radial-gradient(
-        96px circle at var(--mouse-x) var(--mouse-y),
-        color-mix(in srgb, var(--glow-color) 92%, white),
+        160px circle at var(--mouse-x) var(--mouse-y),
+        color-mix(in srgb, var(--glow-color) 22%, transparent),
         transparent 72%
       ),
-      radial-gradient(
-        300px circle at var(--mouse-x) var(--mouse-y),
-        color-mix(in srgb, var(--glow-color) 58%, transparent),
-        transparent 76%
-      );
+      var(--hairline);
   }
 
   .glow-border__aura {
-    background:
-      radial-gradient(
-        300px circle at var(--mouse-x) var(--mouse-y),
-        color-mix(in srgb, var(--glow-color) 16%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        620px circle at var(--mouse-x) var(--mouse-y),
-        color-mix(in srgb, var(--glow-color) 6%, transparent),
-        transparent 80%
-      );
+    background: radial-gradient(
+      240px circle at var(--mouse-x) var(--mouse-y),
+      color-mix(in srgb, var(--glow-color) 6%, transparent),
+      transparent 72%
+    );
   }
 
   .glow-border__hairline {
     background: linear-gradient(
       90deg,
       transparent,
-      color-mix(in srgb, var(--glow-color) 50%, transparent),
+      color-mix(in srgb, var(--glow-color) 55%, transparent),
       transparent
     );
   }
@@ -257,6 +288,20 @@
     }
   }
 
+  /* Táctil y reduced motion: sin aura permanente; borde solo al foco. */
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .glow-border__edge,
+    .glow-border__aura {
+      opacity: 0;
+      transition: none;
+    }
+
+    .glow-border:focus-visible .glow-border__edge,
+    .glow-border:has(:focus-visible) .glow-border__edge {
+      opacity: 1;
+    }
+  }
+
   .scrollbar-none {
     scrollbar-width: none;
   }
@@ -269,11 +314,11 @@
     background-image: linear-gradient(
       100deg,
       transparent 0%,
-      rgba(255, 255, 255, 0.02) 28%,
-      rgba(255, 255, 255, 0.2) 43%,
-      rgba(255, 255, 255, 0.46) 50%,
-      rgba(168, 85, 247, 0.12) 55%,
-      rgba(255, 255, 255, 0.08) 62%,
+      rgb(255 255 255 / 0.02) 28%,
+      rgb(255 255 255 / 0.08) 43%,
+      rgb(255 255 255 / 0.18) 50%,
+      rgb(255 255 255 / 0.08) 55%,
+      rgb(255 255 255 / 0.02) 62%,
       transparent 100%
     );
   }
@@ -291,512 +336,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Scroll-craft · coreografía de scroll nativa
-   ───────────────────────────────────────────────────────────────────────────
-   Un solo sistema de progreso: CSS Scroll-Driven Animations para todo el
-   movimiento continuo (parallax, profundidad, barra de lectura, rail móvil) e
-   IntersectionObserver para los estados discretos (nav activa, reveals).
-
-   Contrato:
-   - Cero listeners de scroll y cero bucles rAF en reposo.
-   - Solo transform, opacity y clip-path en las capas animadas.
-   - La capa de scroll siempre es un nodo distinto de la capa de interacción
-     (pulso Anime.js, LiquidFill, GlowBorder, Ripple).
-   - Sin `animation-timeline` todo el contenido queda en su estado final.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Línea de lectura + superficie de la navbar ───────────────────────────── */
-.sc-nav-surface {
-  opacity: 0;
-}
-
-.sc-progress {
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-/* ── Planos de profundidad ────────────────────────────────────────────────── */
-.scene-problem {
-  timeline-scope: --scene-problem;
-  view-timeline-name: --scene-problem;
-  view-timeline-axis: block;
-}
-
-.scene-benefits {
-  timeline-scope: --scene-benefits;
-  view-timeline-name: --scene-benefits;
-  view-timeline-axis: block;
-}
-
-.scene-how-it-works {
-  timeline-scope: --scene-how-it-works;
-  view-timeline-name: --scene-how-it-works;
-  view-timeline-axis: block;
-}
-
-.scene-final {
-  timeline-scope: --scene-final;
-  view-timeline-name: --scene-final;
-  view-timeline-axis: block;
-}
-
-/* Escenario editorial anclado. En reduced motion vuelve al flujo. */
-@media (min-width: 1024px) {
-  .sc-pin {
-    position: sticky;
-    top: 7rem;
-    align-self: start;
-  }
-}
-
-/* Auras de escena: luz estática si el navegador no soporta scroll timelines. */
-.sc-problem-aura,
-.sc-benefits-aura {
-  opacity: 0.34;
-}
-
-.sc-problem-aura {
-  background:
-    radial-gradient(circle at 52% 58%, rgba(168, 85, 247, 0.26), transparent 62%),
-    radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.08), transparent 78%);
-}
-
-.sc-benefits-aura {
-  background:
-    radial-gradient(circle at 50% 56%, rgba(0, 220, 130, 0.22), transparent 62%),
-    radial-gradient(circle at 50% 48%, rgba(0, 220, 130, 0.07), transparent 80%);
-}
-
-/* ── Silueta: plano de scroll separado del pulso ──────────────────────────── */
-/* El transform de scroll vive aquí; el pulso Anime.js vive en .phylopic-motion. */
-
-/* ── Rail horizontal móvil ────────────────────────────────────────────────── */
-.sc-rail-shell {
-  timeline-scope: --sc-rail;
-}
-
-.sc-rail {
-  scroll-timeline-name: --sc-rail;
-  scroll-timeline-axis: inline;
-  scroll-padding-inline: 1.25rem;
-}
-
-.sc-rail-edge {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 1.5rem;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sc-rail-edge--left {
-  left: 0;
-  background: linear-gradient(
-    90deg,
-    var(--color-obsidian) 0%,
-    color-mix(in srgb, var(--color-obsidian) 82%, transparent) 52%,
-    transparent 100%
-  );
-}
-
-.sc-rail-edge--right {
-  right: 0;
-  background: linear-gradient(
-    270deg,
-    var(--color-obsidian) 0%,
-    color-mix(in srgb, var(--color-obsidian) 82%, transparent) 52%,
-    transparent 100%
-  );
-}
-
-.sc-rail-progress {
-  height: 1px;
-  transform-origin: 0 50%;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-pure-white) 9%, transparent);
-}
-
-.sc-rail-progress__fill {
-  display: block;
-  height: 100%;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--color-neon-mint), var(--color-ultraviolet));
-}
-
-/* ── Corriente de lectura en HowItWorks ───────────────────────────────────── */
-.sc-step-rail__fill {
-  transform: scaleY(0);
-  transform-origin: 50% 0%;
-}
-
-/* ── Convergencia del cierre ──────────────────────────────────────────────── */
-.sc-final-focus {
-  opacity: 0.32;
-  background:
-    radial-gradient(circle at 50% 56%, rgba(0, 220, 130, 0.2), transparent 40%),
-    radial-gradient(circle at 50% 54%, rgba(168, 85, 247, 0.12), transparent 58%);
-}
-
-/* ── Reveals de entrada: IO + transición, nunca scroll-scrub ──────────────── */
-@media (prefers-reduced-motion: no-preference) {
-  .sc-reveal {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-    transition:
-      opacity 560ms var(--ease-out-strong) var(--sc-delay, 0ms),
-      transform 560ms var(--ease-out-strong) var(--sc-delay, 0ms);
-  }
-
-  .sc-reveal[data-inview='true'] {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* ── Keyframes ────────────────────────────────────────────────────────────── */
-@keyframes sc-nav-surface {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes sc-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes sc-hero-copy {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    opacity: 0.72;
-    transform: translate3d(0, -22px, 0);
-  }
-}
-
-@keyframes sc-hero-art {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    opacity: 0.88;
-    transform: translate3d(0, 34px, 0) scale(0.988);
-  }
-}
-
-@keyframes sc-hero-atmos {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    opacity: 0.64;
-    transform: translate3d(0, 18px, 0);
-  }
-}
-
-@keyframes sc-problem-art {
-  from {
-    transform: translate3d(0, -8px, 0) scale(1.004);
-  }
-  to {
-    transform: translate3d(0, 16px, 0) scale(1.012);
-  }
-}
-
-@keyframes sc-benefits-art {
-  from {
-    transform: translate3d(0, -6px, 0) scale(1.003);
-  }
-  to {
-    transform: translate3d(0, 14px, 0) scale(1.009);
-  }
-}
-
-@keyframes sc-aura-bloom {
-  from {
-    opacity: 0.24;
-  }
-  to {
-    opacity: 0.64;
-  }
-}
-
-@keyframes sc-phylopic-drift {
-  from {
-    transform: translate3d(0, calc(var(--phylopic-drift, 0px) * -0.55), 0);
-  }
-  to {
-    transform: translate3d(0, calc(var(--phylopic-drift, 0px) * 0.55), 0);
-  }
-}
-
-@keyframes sc-step-fill {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes sc-final-focus {
-  from {
-    opacity: 0.24;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 0.82;
-    transform: scale(1.04);
-  }
-}
-
-@keyframes sc-rail-edge-left {
-  0% {
-    opacity: 0;
-  }
-  9% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes sc-rail-edge-right {
-  0% {
-    opacity: 0.62;
-  }
-  10% {
-    opacity: 1;
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes sc-rail-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* ── Scroll-driven: barra, superficie de navbar y rail ────────────────────── */
-@supports (animation-timeline: scroll()) {
-  .sc-nav-surface {
-    animation: sc-nav-surface linear both;
-    animation-duration: 1s;
-    animation-timeline: scroll(root block);
-    animation-range: 0 64px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .sc-progress {
-      animation: sc-progress linear both;
-      animation-duration: 1s;
-      animation-timeline: scroll(root block);
-    }
-
-    .sc-rail-edge--left {
-      animation: sc-rail-edge-left linear both;
-      animation-duration: 1s;
-      animation-timeline: --sc-rail;
-    }
-
-    .sc-rail-edge--right {
-      animation: sc-rail-edge-right linear both;
-      animation-duration: 1s;
-      animation-timeline: --sc-rail;
-    }
-
-    .sc-rail-progress__fill {
-      animation: sc-rail-progress linear both;
-      animation-duration: 1s;
-      animation-timeline: --sc-rail;
-    }
-  }
-}
-
-@supports not (animation-timeline: scroll()) {
-  .sc-nav-surface {
-    opacity: 1;
-  }
-
-  .sc-progress,
-  .sc-rail-edge,
-  .sc-rail-progress {
-    display: none;
-  }
-}
-
-/* ── Scroll-driven: coreografía por sección ───────────────────────────────── */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Hero: separación de planos al salir del fold. */
-    .sc-hero-copy {
-      animation: sc-hero-copy linear both;
-      animation-duration: 1s;
-      animation-timeline: scroll(root block);
-      animation-range: 0 55vh;
-    }
-
-    .sc-hero-art {
-      animation: sc-hero-art linear both;
-      animation-duration: 1s;
-      animation-timeline: scroll(root block);
-      animation-range: 0 55vh;
-    }
-
-    .sc-hero-atmos {
-      animation: sc-hero-atmos linear both;
-      animation-duration: 1s;
-      animation-timeline: scroll(root block);
-      animation-range: 0 65vh;
-    }
-
-    /* Problem: el escenario respira con el recorrido de los tres dolores. */
-    .sc-problem-art {
-      animation: sc-problem-art linear both;
-      animation-duration: 1s;
-      animation-timeline: --scene-problem;
-      animation-range: cover 12% cover 86%;
-    }
-
-    .sc-problem-aura {
-      animation: sc-aura-bloom linear both;
-      animation-duration: 1s;
-      animation-timeline: --scene-problem;
-      animation-range: cover 18% cover 92%;
-    }
-
-    /* Benefits: desplazamiento contenido mientras el Bento acompaña. */
-    .sc-benefits-art {
-      animation: sc-benefits-art linear both;
-      animation-duration: 1s;
-      animation-timeline: --scene-benefits;
-      animation-range: cover 12% cover 88%;
-    }
-
-    .sc-benefits-aura {
-      animation: sc-aura-bloom linear both;
-      animation-duration: 1s;
-      animation-timeline: --scene-benefits;
-      animation-range: cover 16% cover 90%;
-    }
-
-    /* HowItWorks: corriente de lectura, sin robarle el paso al clic. */
-    .sc-step-rail__fill {
-      animation: sc-step-fill linear both;
-      animation-duration: 1s;
-      animation-timeline: --scene-how-it-works;
-      animation-range: cover 18% cover 88%;
-    }
-
-    /* Final: la luz converge, el botón no se mueve ni cambia de tamaño. */
-    .sc-final-focus {
-      animation: sc-final-focus linear both;
-      animation-duration: 1s;
-      animation-timeline: --scene-final;
-      animation-range: cover 20% cover 76%;
-    }
-
-    /* Siluetas: el plano exterior de scroll queda separado del pulso. */
-    .phylopic-scroll-plane {
-      animation: sc-phylopic-drift linear both;
-      animation-duration: 1s;
-      animation-timeline: view();
-      animation-range: cover 8% cover 92%;
-    }
-
-    .scene-problem .phylopic-scroll-plane {
-      animation-timeline: --scene-problem;
-    }
-
-    .scene-benefits .phylopic-scroll-plane {
-      animation-timeline: --scene-benefits;
-    }
-
-    .scene-how-it-works .phylopic-scroll-plane {
-      animation-timeline: --scene-how-it-works;
-    }
-  }
-}
-
-/* En pantallas pequeñas el recorrido es vertical y sobrio: sin parallax de escena. */
-@media (max-width: 1023px) {
-  .sc-problem-art,
-  .sc-benefits-art,
-  .phylopic-scroll-plane {
-    animation: none;
-    transform: none;
-    will-change: auto;
-  }
-}
-
-/* ── Reduced motion: solo lectura ─────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .sc-pin {
-    position: static;
-  }
-
-  .sc-progress,
-  .sc-rail-edge,
-  .sc-rail-progress,
-  .sc-step-rail__fill {
-    display: none;
-  }
-
-  .sc-hero-copy,
-  .sc-hero-art,
-  .sc-hero-atmos,
-  .sc-problem-art,
-  .sc-benefits-art,
-  .sc-problem-aura,
-  .sc-benefits-aura,
-  .sc-final-focus,
-  .phylopic-scroll-plane {
-    animation: none !important;
-    transform: none !important;
-  }
-
-  .phylopic-scroll-plane {
-    will-change: auto;
-  }
-
-  /* Ninguna superficie reacciona al scroll: la navbar queda estable. */
-  .sc-nav-surface {
-    animation: none !important;
-    opacity: 1;
-  }
-}
-
-/* El rail solo tiene progreso propio cuando es scroll horizontal real. */
-@media (min-width: 640px) {
-  .sc-rail-edge,
-  .sc-rail-progress {
-    display: none;
   }
 }

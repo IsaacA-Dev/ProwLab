@@ -50,39 +50,52 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
   }, [])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent">
+    <header className="fixed inset-x-0 top-0 z-50">
+      {/* Superficie opaca: 64 px en desktop y 100 px en móvil. Sin blur ni sombra. */}
       <div
         aria-hidden="true"
-        className="sc-nav-surface pointer-events-none absolute inset-0 border-b border-pure-white/10 bg-obsidian/85 shadow-[0_22px_60px_-48px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+        className="sc-nav-surface pointer-events-none absolute inset-0 bg-obsidian"
       />
 
-      <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="flex items-center justify-between gap-4 py-3.5">
+      {/* La hairline de 1 px permanece: el instrumento siempre está separado. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-px bg-[var(--hairline)]"
+      />
+
+      <div className="container-page relative">
+        <div className="flex h-14 items-center justify-between gap-4 md:h-16">
           <a
             href="#hero"
             onClick={(event) => handleSectionClick(event, '#hero')}
-            className="flex min-h-11 items-center gap-2.5 rounded-lg transition-[scale] duration-150 ease-out-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon-mint active:scale-[0.98]"
+            className="flex h-full min-h-11 min-w-0 items-center gap-3"
             aria-label="ProwLab, volver al inicio"
           >
             <img
               src={`${import.meta.env.BASE_URL}favicon.svg`}
-              width="32"
-              height="32"
+              width="24"
+              height="24"
               alt=""
-              className="size-8 rounded-lg shadow-[0_0_24px_-10px_rgba(0,220,130,0.9)] ring-1 ring-pure-white/10"
+              className="size-6 shrink-0"
             />
-            <span className="font-display text-base font-semibold tracking-[-0.03em]">
+            <span className="font-display text-[20px] leading-none font-semibold tracking-[-0.03em] text-ink md:text-[18px]">
               ProwLab
             </span>
-            <span className="ml-1 hidden font-mono text-[8px] uppercase tracking-[0.2em] text-pure-white/35 lg:inline">
-              fauna / code / motion
+            <span className="hidden items-center gap-3 xl:flex">
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-px bg-[var(--hairline)]"
+              />
+              <span className="font-mono text-[11px] tracking-[0.08em] text-ink-meta-text">
+                fauna / código / movimiento
+              </span>
             </span>
           </a>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <nav
               aria-label="Secciones principales"
-              className="hidden items-center gap-6 md:flex"
+              className="hidden items-center gap-7 md:flex"
             >
               {NAV_ITEMS.map((item) => {
                 const isActive = active === item.href
@@ -93,22 +106,19 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
                     onClick={(event) => handleSectionClick(event, item.href)}
                     aria-current={isActive ? 'location' : undefined}
                     className={cn(
-                      'group relative flex min-h-11 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors duration-150 ease-out-strong',
-                      isActive
-                        ? 'text-neon-mint'
-                        : 'text-pure-white/50 hover:text-pure-white',
+                      'relative inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.12em] transition-colors duration-150 ease-out-strong',
+                      isActive ? 'text-mint' : 'text-ink-secondary hover:text-ink',
                     )}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'size-1 rounded-full transition-[background-color,box-shadow] duration-200 ease-out-strong',
-                        isActive
-                          ? 'bg-neon-mint shadow-[0_0_8px_rgba(0,220,130,0.8)]'
-                          : 'bg-pure-white/20 group-hover:bg-pure-white/50',
-                      )}
-                    />
-                    {item.label}
+                    <span className="relative">
+                      {item.label}
+                      {isActive ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 -bottom-1.5 h-px bg-mint"
+                        />
+                      ) : null}
+                    </span>
                   </a>
                 )
               })}
@@ -117,12 +127,8 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
             <button
               type="button"
               onClick={onOpenSandbox}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-pure-white/10 bg-pure-white/[0.03] px-3.5 py-2 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/65 transition-[background-color,border-color,color,scale] duration-150 ease-out-strong hover:border-ultraviolet/35 hover:bg-ultraviolet/[0.06] hover:text-pure-white active:scale-[0.97]"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-[2px] border border-[var(--hairline)] px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary transition-[color,border-color,transform] duration-150 ease-out-strong hover:border-[var(--hairline-strong)] hover:text-ink active:scale-[0.985] md:h-10"
             >
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-ultraviolet shadow-[0_0_9px_rgba(168,85,247,0.8)]"
-              />
               Sandbox
             </button>
           </div>
@@ -130,8 +136,12 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
 
         <nav
           aria-label="Secciones principales en móvil"
-          className="grid grid-cols-4 gap-1 border-t border-pure-white/[0.06] py-1 md:hidden"
+          className="relative grid h-11 grid-cols-4 md:hidden"
         >
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-px bg-[var(--hairline)]"
+          />
           {NAV_ITEMS.map((item) => {
             const isActive = active === item.href
             return (
@@ -141,17 +151,19 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
                 onClick={(event) => handleSectionClick(event, item.href)}
                 aria-current={isActive ? 'location' : undefined}
                 className={cn(
-                  'flex min-h-11 items-center justify-center gap-1.5 rounded-lg font-mono text-[9px] uppercase tracking-[0.1em] transition-[color,scale] duration-150 ease-out-strong active:scale-[0.98]',
-                  isActive ? 'text-neon-mint' : 'text-pure-white/45 hover:text-pure-white',
+                  'flex h-full items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-150 ease-out-strong active:text-ink',
+                  isActive ? 'text-mint' : 'text-ink-secondary',
                 )}
               >
-                {isActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="size-1 rounded-full bg-neon-mint shadow-[0_0_8px_rgba(0,220,130,0.8)]"
-                  />
-                ) : null}
-                {item.label}
+                <span className="relative">
+                  {item.label}
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-1.5 h-px bg-mint"
+                    />
+                  ) : null}
+                </span>
               </a>
             )
           })}
@@ -160,7 +172,7 @@ export function Navbar({ onOpenSandbox }: { onOpenSandbox: () => void }) {
 
       <span
         aria-hidden="true"
-        className="sc-progress absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-neon-mint via-neon-mint/70 to-ultraviolet"
+        className="sc-progress absolute inset-x-0 bottom-0 z-10 h-px bg-mint"
       />
     </header>
   )

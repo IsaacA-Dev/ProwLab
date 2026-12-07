@@ -6,29 +6,30 @@ import { MOTION, prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 const RIPPLE_COLORS = {
-  mint: 'var(--color-neon-mint)',
-  purple: 'var(--color-ultraviolet)',
+  mint: 'var(--color-mint)',
+  purple: 'var(--color-violet)',
 } as const
 
 export type RippleColor = keyof typeof RIPPLE_COLORS
 
 export interface RippleProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rippleColor?: RippleColor
-  /** Quita el estilo de tarjeta para integrar el efecto en filas o pasos. */
+  /** Quita el estilo de control para integrar el efecto en filas o pasos. */
   unstyled?: boolean
 }
 
 /**
  * Ripple · onda expansiva desde el punto exacto de interacción.
  *
- * La onda combina un relleno radial translúcido y un aro fino, se expande con
- * un easing de salida y se elimina del DOM al terminar. Enter/Space la lanzan
- * desde el centro geométrico del control.
+ * El relleno radial se queda en un máximo del 18% y el aro mide 1 px. La
+ * capa de ondas queda recortada por el control, de modo que nada desborda la
+ * fila. Enter/Space lanzan la onda desde el centro geométrico y los nodos se
+ * eliminan del DOM al terminar.
  */
 export function Ripple({
   children,
   className,
-  rippleColor = 'purple',
+  rippleColor = 'mint',
   unstyled = false,
   disabled,
   onPointerDown,
@@ -61,8 +62,8 @@ export function Ripple({
 
     /**
      * Dos capas: un relleno amplio que tiñe el control y un núcleo con aro que
-     * permanece dentro de la altura del botón. En botones muy anchos el aro
-     * grande saldría del área visible; el núcleo mantiene la lectura de onda.
+     * permanece dentro de la altura. Ambos viven dentro de una capa con
+     * `overflow-hidden`; el nodo se elimina al terminar la animación.
      */
     const fill = document.createElement('span')
     fill.className = 'pointer-events-none absolute rounded-full'
@@ -70,7 +71,7 @@ export function Ripple({
     fill.style.height = `${radius * 2}px`
     fill.style.left = `${x - radius}px`
     fill.style.top = `${y - radius}px`
-    fill.style.background = `radial-gradient(circle, color-mix(in srgb, ${color} 42%, transparent) 0%, color-mix(in srgb, ${color} 20%, transparent) 48%, transparent 70%)`
+    fill.style.background = `radial-gradient(circle, color-mix(in srgb, ${color} 18%, transparent) 0%, color-mix(in srgb, ${color} 9%, transparent) 48%, transparent 72%)`
     fill.style.opacity = '0'
     fill.style.willChange = 'transform, opacity'
     layer.appendChild(fill)
@@ -82,8 +83,8 @@ export function Ripple({
     core.style.height = `${coreSize}px`
     core.style.left = `${x - coreSize / 2}px`
     core.style.top = `${y - coreSize / 2}px`
-    core.style.border = `1px solid color-mix(in srgb, ${color} 72%, transparent)`
-    core.style.background = `radial-gradient(circle, transparent 56%, color-mix(in srgb, ${color} 26%, transparent) 70%, transparent 82%)`
+    core.style.border = `1px solid color-mix(in srgb, ${color} 55%, transparent)`
+    core.style.background = `radial-gradient(circle, transparent 58%, color-mix(in srgb, ${color} 12%, transparent) 70%, transparent 84%)`
     core.style.opacity = '0'
     core.style.willChange = 'transform, opacity'
     layer.appendChild(core)
@@ -106,12 +107,12 @@ export function Ripple({
 
     animateNode(fill, {
       scale: [0.06, 1],
-      opacity: [0.82, 0.34, 0],
+      opacity: [1, 0.55, 0],
       duration: 520,
     })
     animateNode(core, {
       scale: [0.15, 1],
-      opacity: [0.9, 0.44, 0],
+      opacity: [1, 0.55, 0],
       duration: 380,
     })
   }
@@ -138,10 +139,10 @@ export function Ripple({
       type="button"
       disabled={disabled}
       className={cn(
-        'group relative isolate inline-flex min-h-14 w-full items-center justify-center overflow-hidden text-sm font-semibold text-pure-white transition-[background-color,border-color,scale] duration-150 ease-out-strong select-none disabled:pointer-events-none disabled:opacity-50',
+        'group relative isolate flex min-h-14 w-full items-center justify-center overflow-hidden text-sm font-semibold text-ink transition-[background-color,border-color,scale] duration-150 ease-out-strong select-none disabled:pointer-events-none disabled:opacity-50',
         unstyled
-          ? 'bg-transparent p-0 text-left active:scale-[0.997]'
-          : 'rounded-2xl border border-pure-white/15 bg-petrol-green/40 px-6 py-3 hover:border-neon-mint/50 hover:bg-petrol-green/60 active:scale-[0.985]',
+          ? 'active:scale-[0.997]'
+          : 'rounded-xs border border-[color:var(--hairline-strong)] bg-transparent px-6 py-3 hover:[border-color:color-mix(in_srgb,var(--color-ink)_32%,transparent)] hover:bg-white/[0.02] active:scale-[0.985]',
         className,
       )}
       onPointerDown={handlePointerDown}
@@ -153,7 +154,7 @@ export function Ripple({
       <span
         ref={rippleLayerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       />
       <span
         className={cn(

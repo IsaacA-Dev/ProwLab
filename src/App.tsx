@@ -53,7 +53,7 @@ function App() {
 
       <a
         href="#hero"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-24 focus:left-4 focus:z-[120] focus:rounded-full focus:bg-neon-mint focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-obsidian max-sm:focus:top-32"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[120] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[2px] focus:bg-mint focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:text-obsidian focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian"
       >
         Saltar al contenido
       </a>

@@ -6,7 +6,7 @@ import { MOTION, prefersReducedMotion } from '../../animations'
 import { cn } from '../../lib/cn'
 
 export interface ShineProps extends HTMLAttributes<HTMLDivElement> {
-  /** Pulso diagonal periódico además del destello en hover/focus. */
+  /** Pulso diagonal periódico además del destello en hover/focus. Solo sandbox. */
   autoPulse?: boolean
 }
 
@@ -16,11 +16,11 @@ const SWEEP_SPAN = SWEEP_END - SWEEP_START
 const HOVER_SWEEP = 620
 
 /**
- * Shine · reflejo cristalino diagonal.
+ * Shine · reflejo cristalino diagonal de un solo barrido.
  *
- * El haz es estrecho y suave: un gradiente de varios stops con blur contenido
- * y mezcla screen. El pulso automático descansa entre barridos y se pausa
- * mientras el cursor está encima.
+ * El haz mide 18% del ancho, vive fuera del área en reposo y se apaga al
+ * terminar el barrido. En la landing nunca se activa `autoPulse`: el pulso
+ * automático queda reservado al banco de pruebas.
  */
 export function Shine({
   children,
@@ -35,6 +35,11 @@ export function Shine({
   const autoAnimation = useRef<JSAnimation | null>(null)
   const hoverAnimation = useRef<JSAnimation | null>(null)
   const beamPosition = useRef(SWEEP_START)
+  const autoPulseRef = useRef(autoPulse)
+
+  useEffect(() => {
+    autoPulseRef.current = autoPulse
+  }, [autoPulse])
 
   useEffect(() => {
     autoAnimation.current?.cancel()
@@ -42,10 +47,16 @@ export function Shine({
     beamPosition.current = SWEEP_START
 
     const beam = beamRef.current
-    if (beam) beam.style.transform = `translateX(${SWEEP_START}%)`
+    if (!beam) return
 
-    if (!autoPulse || prefersReducedMotion() || !beam) return
+    beam.style.transform = `translateX(${SWEEP_START}%)`
 
+    if (!autoPulse || prefersReducedMotion()) {
+      beam.style.opacity = '0'
+      return
+    }
+
+    beam.style.opacity = '1'
     autoAnimation.current = animate(beam, {
       translateX: [`${SWEEP_START}%`, `${SWEEP_END}%`],
       duration: 1000,
@@ -78,13 +89,13 @@ export function Shine({
     autoAnimation.current?.pause()
     hoverAnimation.current?.cancel()
 
-    // Si el haz ya terminó su recorrido (o descansa fuera de pantalla), el
-    // nuevo barrido empieza desde el borde; si va a mitad, continúa desde ahí
-    // sin retroceder visiblemente.
+    // Si el haz ya terminó el recorrido, el nuevo barrido empieza desde el
+    // borde; si va a mitad, continúa desde ahí sin retroceder visiblemente.
     const from =
       beamPosition.current >= SWEEP_END - 1 ? SWEEP_START : beamPosition.current
     beamPosition.current = from
     beam.style.transform = `translateX(${from}%)`
+    beam.style.opacity = '1'
 
     const distance = Math.max(0, SWEEP_END - from)
     hoverAnimation.current = animate(beam, {
@@ -98,7 +109,14 @@ export function Shine({
         beamPosition.current = SWEEP_START
         beam.style.transform = `translateX(${SWEEP_START}%)`
         hoverAnimation.current = null
-        if (autoPulse) autoAnimation.current?.restart()
+
+        if (autoPulseRef.current) {
+          beam.style.opacity = '1'
+          autoAnimation.current?.restart()
+        } else {
+          // Sin residuo: el haz vuelve a estar fuera del área y transparente.
+          beam.style.opacity = '0'
+        }
       },
     })
   }
@@ -111,8 +129,7 @@ export function Shine({
 
   const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
     onPointerLeave?.(event)
-    // El barrido en curso termina solo y reanuda el pulso automático; no se
-    // reinicia aquí para no solapar dos animaciones sobre el mismo haz.
+    // El barrido en curso termina solo y se apaga; no se reinicia aquí.
   }
 
   const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
@@ -123,10 +140,7 @@ export function Shine({
   return (
     <div
       {...props}
-      className={cn(
-        'group relative isolate overflow-hidden rounded-2xl border border-pure-white/10 bg-petrol-green/20',
-        className,
-      )}
+      className={cn('group relative isolate overflow-hidden', className)}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onFocusCapture={handleFocusCapture}
@@ -136,12 +150,12 @@ export function Shine({
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
+        className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
       >
         <span className="absolute inset-y-[-38%] left-0 w-[18%] rotate-[20deg]">
           <span
             ref={beamRef}
-            className="shine-beam block h-full w-full opacity-80 blur-[10px]"
+            className="shine-beam block h-full w-full opacity-0 blur-[10px]"
             style={{ transform: 'translateX(-260%)' }}
           />
         </span>

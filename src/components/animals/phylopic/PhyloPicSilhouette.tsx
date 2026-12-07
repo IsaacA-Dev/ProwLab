@@ -41,6 +41,26 @@ const TONE_CLASS: Record<SilhouetteTone, string> = {
   chrome: 'phylopic-tone-chrome',
 }
 
+/**
+ * Rim de 1 px: una copia de la misma máscara a scale(1.003). Nunca se usa
+ * sombra difusa ni desenfoque. El acento se mantiene contenido en reposo y
+ * solo sube de presencia al pulsar o al interactuar con la lámina.
+ */
+const TONE_RIM: Record<SilhouetteTone, { base: string; accent: string }> = {
+  mint: {
+    base: 'color-mix(in srgb, var(--color-mint) 42%, transparent)',
+    accent: 'color-mix(in srgb, var(--color-mint) 82%, transparent)',
+  },
+  ultraviolet: {
+    base: 'color-mix(in srgb, var(--color-violet) 42%, transparent)',
+    accent: 'color-mix(in srgb, var(--color-violet) 82%, transparent)',
+  },
+  chrome: {
+    base: 'color-mix(in srgb, var(--color-ink) 40%, transparent)',
+    accent: 'color-mix(in srgb, var(--color-mint) 70%, transparent)',
+  },
+}
+
 function silhouetteLabel(asset: PhyloPicAsset): string {
   return `Silueta de ${asset.commonName} (${asset.scientificName})`
 }
@@ -61,8 +81,14 @@ function readScale(node: HTMLElement): number {
  * Silueta PhyloPic editorial.
  *
  * El SVG local se usa como CSS mask sobre capas de gradiente, lo que permite
- * duotono, aura y sheen sin inyectar markup remoto ni recurrir a rásters.
- * La animación se orquesta con Anime.js 5 y se desactiva con reduced motion.
+ * duotono, rim de 1 px y sheen sin inyectar markup remoto ni recurrir a rásters.
+ *
+ * Contrato de capas:
+ *   .phylopic-stage   → plano de scroll/parallax (transform solo aquí)
+ *     .phylopic-motion → reveal + pulso Anime.js (transform, opacity, clip-path)
+ *       .phylopic-rim  → borde de 1 px, copia de la máscara
+ *       .phylopic-fill → relleno duotono
+ *       .phylopic-sheen → haz de 18 % al hover/focus
  */
 export function PhyloPicSilhouette({
   asset,
@@ -80,14 +106,21 @@ export function PhyloPicSilhouette({
   ghost = false,
 }: PhyloPicSilhouetteProps) {
   const motionRef = useRef<HTMLDivElement>(null)
-  const glowRef = useRef<HTMLDivElement>(null)
+  const rimAccentRef = useRef<HTMLDivElement>(null)
   const revealAnimation = useRef<JSAnimation | null>(null)
-  const glowAnimation = useRef<JSAnimation | null>(null)
   const pulseAnimation = useRef<JSAnimation | null>(null)
   const src = phyloPicAssetUrl(asset)
   const decorative = alt === ''
-  const maskVariables = {
+  const rim = variant === 'ink'
+    ? {
+        base: 'color-mix(in srgb, var(--color-ink) 40%, transparent)',
+        accent: 'color-mix(in srgb, var(--color-mint) 70%, transparent)',
+      }
+    : TONE_RIM[tone]
+
+  const stageVariables = {
     '--phylopic-src': `url("${src}")`,
+    ...(parallax !== 0 ? { '--phylopic-drift': `${parallax}px` } : {}),
   } as CSSProperties
 
   /**
@@ -95,54 +128,35 @@ export function PhyloPicSilhouette({
    * (.phylopic-stage) y Anime.js conserva el plano interior (.phylopic-motion)
    * para el reveal y el pulso. Cero listeners de scroll y cero conflicto.
    */
-  const stageVariables = parallax
-    ? ({
-        ...maskVariables,
-        '--phylopic-drift': `${parallax}px`,
-      } as CSSProperties)
-    : maskVariables
-
   useEffect(() => {
     const node = motionRef.current
-    const glow = glowRef.current
-    if (!node || !glow) return
+    if (!node) return
 
     revealAnimation.current?.cancel()
-    glowAnimation.current?.cancel()
     revealAnimation.current = null
-    glowAnimation.current = null
 
     if (prefersReducedMotion()) {
       node.style.opacity = '1'
-      node.style.clipPath = 'inset(0% 0 0 0)'
-      node.style.transform = 'scale(1)'
-      glow.style.opacity = '1'
+      node.style.clipPath = 'none'
+      node.style.transform = 'none'
       return
     }
 
     if (!reveal) {
       node.style.opacity = '0'
       node.style.clipPath = 'inset(100% 0 0 0)'
-      node.style.transform = 'scale(0.965)'
-      glow.style.opacity = '0'
+      node.style.transform = 'scale(0.985)'
       return
     }
 
     node.style.opacity = '0'
     node.style.clipPath = 'inset(100% 0 0 0)'
-    node.style.transform = 'scale(0.965)'
-    glow.style.opacity = '0'
+    node.style.transform = 'scale(0.985)'
 
     revealAnimation.current = animate(node, {
       opacity: [0, 1],
       clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'],
-      scale: [0.965, 1],
-      duration: MOTION.duration.reveal,
-      delay: revealDelay,
-      ease: MOTION.ease.reveal,
-    })
-    glowAnimation.current = animate(glow, {
-      opacity: [0, 1],
+      scale: [0.985, 1],
       duration: MOTION.duration.reveal,
       delay: revealDelay,
       ease: MOTION.ease.reveal,
@@ -150,9 +164,7 @@ export function PhyloPicSilhouette({
 
     return () => {
       revealAnimation.current?.cancel()
-      glowAnimation.current?.cancel()
       revealAnimation.current = null
-      glowAnimation.current = null
     }
   }, [reveal, revealDelay])
 
@@ -160,32 +172,38 @@ export function PhyloPicSilhouette({
     const node = motionRef.current
     if (!node || !reveal || !pulseKey || prefersReducedMotion()) return
 
+    const accent = rimAccentRef.current
+
     // Reemplazo limpio: el pulso nuevo arranca desde la escala visible del
     // anterior y vuelve a 1, sin resetear a seco ni parpadear.
     const from = readScale(node)
     const peak = Math.max(1.03, from + 0.004)
 
     pulseAnimation.current?.cancel()
+    accent?.setAttribute('data-pulsing', 'true')
     pulseAnimation.current = animate(node, {
       scale: [from, peak, 1],
       duration: 420,
       ease: MOTION.ease.move,
+      onComplete: () => accent?.removeAttribute('data-pulsing'),
     })
 
     return () => {
       pulseAnimation.current?.cancel()
       pulseAnimation.current = null
+      accent?.removeAttribute('data-pulsing')
     }
   }, [pulseKey, reveal])
 
   return (
     <figure
       className={cn(
-        'phylopic-figure m-0 flex flex-col',
+        'phylopic-figure group group/phylopic m-0 flex min-w-0 flex-col',
         interactive && 'phylopic-interactive',
         className,
       )}
       data-phylopic={asset.slug}
+      data-tone={tone}
     >
       <div
         role={decorative ? undefined : 'img'}
@@ -193,7 +211,7 @@ export function PhyloPicSilhouette({
         aria-hidden={decorative || undefined}
         className={cn(
           'phylopic-stage relative isolate h-full w-full overflow-hidden',
-          parallax > 0 && 'phylopic-scroll-plane',
+          parallax !== 0 && 'phylopic-scroll-plane',
           stageClassName,
         )}
         style={stageVariables}
@@ -201,66 +219,68 @@ export function PhyloPicSilhouette({
         {ghost ? (
           <div
             aria-hidden="true"
-            className="phylopic-ghost phylopic-mask absolute inset-0 translate-x-[3%] -translate-y-[2%] scale-[1.02] opacity-25"
-            style={{ backgroundColor: 'var(--color-ultraviolet)' }}
+            className="phylopic-ghost phylopic-mask pointer-events-none absolute inset-0 translate-x-[2%] -translate-y-[2%] scale-[1.02]"
+            style={{ backgroundColor: 'var(--color-petrol)', opacity: 0.14 }}
           />
         ) : null}
-
-        <div
-          ref={glowRef}
-          aria-hidden="true"
-          className="phylopic-glow absolute inset-0 scale-[1.02] transform-gpu"
-          style={{ filter: 'blur(26px)' }}
-        >
-          <div
-            className={cn(
-              'phylopic-mask absolute inset-0',
-              variant === 'ink' ? 'bg-pure-white' : TONE_CLASS[tone],
-            )}
-            style={{ opacity: variant === 'ghost' ? 0.12 : 0.34 }}
-          />
-        </div>
 
         <div
           ref={motionRef}
           className="phylopic-motion absolute inset-0 origin-center"
         >
+          {variant !== 'ghost' ? (
+            <>
+              <div
+                aria-hidden="true"
+                className={cn(
+                  'phylopic-rim phylopic-mask pointer-events-none absolute inset-0 scale-[1.003] transition-[scale] duration-200 ease-out-strong',
+                  interactive &&
+                    'group-hover/phylopic:scale-[1.017] group-focus-within/phylopic:scale-[1.017]',
+                )}
+                style={{ backgroundColor: rim.base }}
+              />
+
+              <div
+                ref={rimAccentRef}
+                aria-hidden="true"
+                className={cn(
+                  'phylopic-rim-accent phylopic-mask pointer-events-none absolute inset-0 scale-[1.003] opacity-0 transition-[opacity,scale] duration-200 ease-out-strong',
+                  'data-[pulsing=true]:opacity-60',
+                  interactive &&
+                    'group-hover:opacity-40 group-focus-within:opacity-60 group-hover/phylopic:scale-[1.017] group-focus-within/phylopic:scale-[1.017]',
+                )}
+                style={{ backgroundColor: rim.accent }}
+              />
+            </>
+          ) : null}
+
           <div
             aria-hidden="true"
             className={cn(
-              'phylopic-rim phylopic-mask absolute inset-0 scale-[1.012]',
-              variant === 'ink' ? 'bg-pure-white/80' : TONE_CLASS[tone],
+              'phylopic-fill phylopic-mask absolute inset-0',
+              variant === 'ink'
+                ? 'bg-ink'
+                : variant === 'ghost'
+                  ? 'bg-petrol'
+                  : TONE_CLASS[tone],
             )}
+            style={variant === 'ghost' ? { opacity: 0.14 } : undefined}
           />
 
           <div
-            className={cn(
-              'phylopic-fill phylopic-mask absolute inset-0',
-              variant === 'ink'
-                ? 'bg-pure-white'
-                : variant === 'ghost'
-                  ? 'bg-pure-white/20'
-                  : TONE_CLASS[tone],
-            )}
+            aria-hidden="true"
+            className="phylopic-sheen phylopic-mask pointer-events-none absolute inset-0"
           />
-
-          <div aria-hidden="true" className="phylopic-sheen phylopic-mask absolute inset-0" />
-          <div aria-hidden="true" className="phylopic-grain phylopic-mask absolute inset-0" />
         </div>
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-pure-white/20 to-transparent"
-        />
       </div>
 
       {showAttribution ? (
-        <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/35">
+        <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-4 font-mono text-[11px] leading-4 tracking-[0.08em] text-ink-meta-text">
           <a
             href={asset.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="transition-colors duration-200 hover:text-pure-white/70"
+            className="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-ink focus-visible:text-ink"
           >
             {asset.attribution} · PhyloPic
           </a>
@@ -268,7 +288,7 @@ export function PhyloPicSilhouette({
             href={asset.license.url}
             target="_blank"
             rel="noreferrer"
-            className="text-neon-mint/70 transition-colors duration-200 hover:text-neon-mint"
+            className="inline-flex min-h-11 items-center transition-colors duration-200 hover:text-mint focus-visible:text-mint"
           >
             {asset.license.name}
           </a>

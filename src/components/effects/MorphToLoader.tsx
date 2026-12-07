@@ -28,9 +28,9 @@ const LOADER_SIZE = 56
  * Morph to Loader · botón que se contrae a un spinner y resuelve en una
  * píldora de éxito centrada.
  *
- * El componente vive dentro de un contenedor flex de ancho completo, de modo
- * que cada frame del morph se recentra solo. El wrapper reserva la altura y
- * evita cualquier salto de layout (CLS) al contraerse o expandirse.
+ * El wrapper reserva 56 px de altura y mantiene el botón centrado en todo
+ * momento. El morph solo anima ancho, radio y padding; el panel de accesos que
+ * lo acompaña reserva 144 px, de modo que el cierre no sufre CLS.
  */
 export function MorphToLoader({
   children,
@@ -187,7 +187,7 @@ export function MorphToLoader({
 
     if (prefersReducedMotion()) {
       button.style.width = `${LOADER_SIZE}px`
-      button.style.borderRadius = '9999px'
+      button.style.borderRadius = `${LOADER_SIZE / 2}px`
       button.style.paddingLeft = '0px'
       button.style.paddingRight = '0px'
       return
@@ -222,13 +222,13 @@ export function MorphToLoader({
         }
         title={status === 'success' ? 'Haz clic para reiniciar' : undefined}
         className={cn(
-          'group relative inline-flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border px-7 font-sans text-sm font-semibold whitespace-nowrap tracking-[0.01em] transition-[background-color,border-color,box-shadow,color,scale] duration-150 ease-out-strong active:scale-[0.98] disabled:cursor-wait disabled:active:scale-100',
+          'group relative inline-flex h-14 shrink-0 items-center justify-center overflow-hidden rounded-xs border px-7 font-sans text-sm font-semibold whitespace-nowrap tracking-[0.01em] transition-[background-color,border-color,color,scale] duration-150 ease-out-strong active:scale-[0.985] disabled:active:scale-100',
           status === 'idle' &&
-            'border-neon-mint/60 bg-petrol-green/40 text-pure-white hover:border-neon-mint hover:bg-petrol-green/60',
+            'border-[color:var(--hairline-strong)] bg-transparent text-ink hover:[border-color:color-mix(in_srgb,var(--color-ink)_32%,transparent)]',
           status === 'loading' &&
-            'border-ultraviolet/70 bg-ultraviolet/10 text-ultraviolet shadow-[0_0_34px_-10px_rgba(168,85,247,0.65)]',
+            'cursor-wait border-[color:color-mix(in_srgb,var(--color-violet)_70%,transparent)] bg-transparent text-violet',
           status === 'success' &&
-            'border-neon-mint bg-neon-mint/10 text-neon-mint shadow-[0_0_34px_-10px_rgba(0,220,130,0.55)]',
+            'border-[color:color-mix(in_srgb,var(--color-mint)_70%,transparent)] bg-transparent text-mint',
           className,
         )}
         data-effect="morph-to-loader"
@@ -254,7 +254,11 @@ export function MorphToLoader({
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className="size-6 motion-safe:animate-spin motion-safe:[animation-duration:0.85s]"
+            className={cn(
+              'size-6',
+              status === 'loading' &&
+                'motion-safe:animate-spin motion-safe:[animation-duration:0.85s]',
+            )}
           >
             <circle
               cx="12"

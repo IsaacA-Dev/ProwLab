@@ -1,0 +1,500 @@
+/* ==========================================================================
+   ProwLab · Tipografía y retícula editorial
+   Escama Cyber · §3 del DESIGN_SPEC
+   --------------------------------------------------------------------------
+   Fuente de verdad de la escala fluida, las medidas de lectura, la retícula
+   asimétrica de 12 columnas y las reglas de catálogo.
+
+   Contratos:
+   - Titulares masivos con line-height 0.92–1.02 y tracking óptico negativo.
+   - Cuerpo editorial a 60ch, line-height 1.55, text-wrap: pretty.
+   - Etiquetas taxonómicas en JetBrains Mono, 11–12 px, mayúsculas, tracking
+     amplio (0.12em; 0.14–0.18em solo en micro-etiquetas de espécimen).
+   - Números tabulares en métricas, índices, pasos y metadatos.
+   - Sin gradientes de texto, sin text-shadow, sin párrafos centrados.
+   - Prohibido bajar de 11 px en móvil.
+
+   Mapa rápido:
+   - Titulares · .type-display-1 / -2 / -3, .type-title-1 / -2
+   - Cuerpo    · .type-lead / .type-body / .type-small + .measure-*
+   - Técnica   · .type-label, .type-label-figure, .type-meta, .type-index,
+                 .scientific-name, .type-mono
+   - Datos     · .type-metric, .type-numeral, .type-ghost, .tnum
+   - Retícula  · .editorial-container, .grid-12, .split-7-5, .split-5-7,
+                 .split-4-8, .split-8-4, .split-3-9
+   - Reglas    · .rule-top, .rule-bottom (+ -strong), .catalog-rows,
+                 .catalog-divide
+   ========================================================================== */
+
+/* Se necesita la itálica real de JetBrains Mono para los nombres científicos:
+   `font-synthesis: none` está activo en la base y no debe sintetizarse. */
+@import "@fontsource-variable/jetbrains-mono/wght-italic.css";
+
+:root {
+  /* ── Familias y roles (§3.1) ─────────────────────────────────────────── */
+  --type-display-family:
+    var(--font-display, "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui,
+      sans-serif);
+  --type-body-family:
+    var(--font-sans, "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif);
+  --type-mono-family:
+    var(--font-mono, "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace);
+
+  /* ── Escala fluida (§3.2) · valores exactos ──────────────────────────── */
+  --text-display-1: clamp(3rem, 7.2vw, 6.5rem);
+  --text-display-2: clamp(2.25rem, 5vw, 4.5rem);
+  --text-display-3: clamp(1.75rem, 3.4vw, 3rem);
+  --text-title-1: clamp(1.375rem, 2.2vw, 1.75rem);
+  --text-title-2: clamp(1.125rem, 1.6vw, 1.375rem);
+  --text-lead: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  --text-body: clamp(1rem, 1.1vw, 1.0625rem);
+  --text-small: 0.875rem;
+  --text-label: clamp(0.6875rem, 0.85vw, 0.75rem);
+  --text-meta: 0.75rem;
+  --text-metric: clamp(2rem, 4.5vw, 4rem);
+  --text-numeral: clamp(3.5rem, 6.5vw, 5.5rem);
+  --text-ghost: clamp(6rem, 18vw, 18rem);
+
+  /* ── Interlínea por rol ──────────────────────────────────────────────── */
+  --leading-display-1: 0.92;
+  --leading-display-2: 0.96;
+  --leading-display-3: 1.02;
+  --leading-title-1: 1.1;
+  --leading-title-2: 1.2;
+  --leading-lead: 1.55;
+  --leading-body: 1.55;
+  --leading-small: 1.5;
+  --leading-label: 1.2;
+  --leading-meta: 1.45;
+  --leading-metric: 0.9;
+  --leading-numeral: 0.8;
+  --leading-ghost: 0.8;
+
+  /* ── Tracking óptico por rol ─────────────────────────────────────────── */
+  --tracking-display-1: -0.04em;
+  --tracking-display-2: -0.038em;
+  --tracking-display-3: -0.03em;
+  --tracking-title-1: -0.02em;
+  --tracking-title-2: -0.01em;
+  --tracking-lead: 0em;
+  --tracking-body: 0em;
+  --tracking-small: 0em;
+  --tracking-label: 0.12em;
+  --tracking-label-figure: 0.16em;
+  --tracking-meta: 0.06em;
+  --tracking-metric: -0.04em;
+  --tracking-numeral: -0.05em;
+  --tracking-ghost: -0.06em;
+  --tracking-scientific: 0.02em;
+
+  /* ── Medidas de lectura (§3.3) ───────────────────────────────────────── */
+  --measure-prose: 60ch;
+  --measure-lead: 52ch;
+  --measure-desc: 48ch;
+  --measure-faq: 58ch;
+  --measure-step: 44ch;
+  --measure-note: 24ch;
+  --measure-headline: 16ch;
+
+  /* ── Retícula (§3.4) ─────────────────────────────────────────────────── */
+  --grid-columns: 12;
+  --grid-gap: 0.75rem;
+  --grid-row-gap: 1rem;
+  --layout-gutter: var(--gutter, clamp(1.25rem, 4.4vw, 4rem));
+
+  /* Hairlines con fallback seguro hasta que tokens.css esté cargado. */
+  --type-hairline: var(--hairline, rgb(244 246 248 / 0.09));
+  --type-hairline-strong: var(--hairline-strong, rgb(244 246 248 / 0.22));
+  --type-rule: var(--rule, 1px);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --grid-gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --grid-gap: 1.5rem;
+    --grid-row-gap: 1.5rem;
+  }
+}
+
+/* ── Base tipográfica: solo las reglas de flujo que no imponen estilo ───── */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--type-display-family);
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--type-mono-family);
+  }
+}
+
+@layer components {
+  /* ══════════════════════════════════════════════════════════════════════
+     Titulares
+     ══════════════════════════════════════════════════════════════════════ */
+  .type-display-1,
+  .type-display-2,
+  .type-display-3,
+  .type-title-1,
+  .type-title-2 {
+    font-family: var(--type-display-family);
+    font-kerning: normal;
+    text-wrap: balance;
+    hanging-punctuation: first last;
+    overflow-wrap: break-word;
+  }
+
+  .type-display-1 {
+    font-size: var(--text-display-1);
+    line-height: var(--leading-display-1);
+    letter-spacing: var(--tracking-display-1);
+    font-weight: 600;
+  }
+
+  .type-display-2 {
+    font-size: var(--text-display-2);
+    line-height: var(--leading-display-2);
+    letter-spacing: var(--tracking-display-2);
+    font-weight: 600;
+  }
+
+  .type-display-3 {
+    font-size: var(--text-display-3);
+    line-height: var(--leading-display-3);
+    letter-spacing: var(--tracking-display-3);
+    font-weight: 500;
+  }
+
+  .type-title-1 {
+    font-size: var(--text-title-1);
+    line-height: var(--leading-title-1);
+    letter-spacing: var(--tracking-title-1);
+    font-weight: 500;
+  }
+
+  .type-title-2 {
+    font-size: var(--text-title-2);
+    line-height: var(--leading-title-2);
+    letter-spacing: var(--tracking-title-2);
+    font-weight: 500;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Cuerpo editorial · izquierda, nunca justificado, nunca centrado
+     ══════════════════════════════════════════════════════════════════════ */
+  .type-lead,
+  .type-body,
+  .type-small {
+    font-family: var(--type-body-family);
+    font-weight: 400;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .type-lead {
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+    letter-spacing: var(--tracking-lead);
+    max-width: var(--measure-lead);
+  }
+
+  .type-body {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    max-width: var(--measure-prose);
+  }
+
+  .type-small {
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    letter-spacing: var(--tracking-small);
+    max-width: var(--measure-prose);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Etiquetas y datos técnicos · JetBrains Mono
+     ══════════════════════════════════════════════════════════════════════ */
+  .type-label,
+  .eyebrow,
+  .type-label-figure {
+    font-family: var(--type-mono-family);
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
+    letter-spacing: var(--tracking-label);
+    font-weight: 500;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  /* Micro-etiquetas de espécimen y figuras: 0.14em–0.18em. */
+  .type-label-figure {
+    letter-spacing: var(--tracking-label-figure);
+  }
+
+  .type-index {
+    font-family: var(--type-mono-family);
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
+    letter-spacing: var(--tracking-label);
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .type-meta {
+    font-family: var(--type-mono-family);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: var(--tracking-meta);
+    font-weight: 400;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  /* Base técnica para cualquier texto que no sea etiqueta ni metadato. */
+  .type-mono {
+    font-family: var(--type-mono-family);
+  }
+
+  /* Nombres científicos: mono, itálica real, secundaria, 11–12 px. */
+  .scientific-name {
+    font-family: var(--type-mono-family);
+    font-size: var(--text-label);
+    line-height: 1.35;
+    letter-spacing: var(--tracking-scientific);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-ink-secondary, #9aa4b2);
+    overflow-wrap: break-word;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Métricas y numerales · display tabular
+     ══════════════════════════════════════════════════════════════════════ */
+  .type-metric,
+  .type-numeral,
+  .type-ghost {
+    font-family: var(--type-display-family);
+    font-kerning: normal;
+  }
+
+  .type-metric {
+    font-size: var(--text-metric);
+    line-height: var(--leading-metric);
+    letter-spacing: var(--tracking-metric);
+    font-weight: 500;
+  }
+
+  .type-numeral {
+    font-size: var(--text-numeral);
+    line-height: var(--leading-numeral);
+    letter-spacing: var(--tracking-numeral);
+    font-weight: 500;
+  }
+
+  .type-ghost {
+    font-size: var(--text-ghost);
+    line-height: var(--leading-ghost);
+    letter-spacing: var(--tracking-ghost);
+    font-weight: 600;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Cifras tabulares · métricas, índices, pasos, años, duraciones y tablas
+     ══════════════════════════════════════════════════════════════════════ */
+  .type-metric,
+  .type-numeral,
+  .type-ghost,
+  .type-index,
+  .type-meta,
+  .type-mono,
+  .type-label,
+  .type-label-figure,
+  .eyebrow,
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Medidas editoriales · se aplican después para poder ajustar el rol
+     ══════════════════════════════════════════════════════════════════════ */
+  .measure-body,
+  .measure-prose {
+    max-width: var(--measure-prose);
+  }
+
+  .measure-lead {
+    max-width: var(--measure-lead);
+  }
+
+  .measure-desc {
+    max-width: var(--measure-desc);
+  }
+
+  .measure-faq {
+    max-width: var(--measure-faq);
+  }
+
+  .measure-step {
+    max-width: var(--measure-step);
+  }
+
+  .measure-note {
+    max-width: var(--measure-note);
+  }
+
+  .measure-headline {
+    max-width: var(--measure-headline);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Retícula editorial · 12 columnas
+     ══════════════════════════════════════════════════════════════════════ */
+  .editorial-container {
+    width: 100%;
+    max-width: var(--container-max, 1312px);
+    margin-inline: auto;
+    padding-inline: var(--layout-gutter);
+  }
+
+  .grid-12,
+  .split-5-7,
+  .split-4-8,
+  .split-3-9,
+  .split-7-5,
+  .split-8-4 {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--grid-row-gap);
+  }
+
+  .grid-12 > *,
+  .split-5-7 > *,
+  .split-4-8 > *,
+  .split-3-9 > *,
+  .split-7-5 > *,
+  .split-8-4 > * {
+    min-width: 0;
+  }
+
+  /* En móvil y tablet todo colapsa a 12/12 en orden narrativo. */
+  .split-5-7 > *,
+  .split-4-8 > *,
+  .split-3-9 > *,
+  .split-7-5 > *,
+  .split-8-4 > * {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    /* 7/5 · cols 1–7 + 8–12 (Hero, HowItWorks, cabeceras con nota) */
+    .split-7-5 > :nth-child(1) {
+      grid-column: 1 / span 7;
+    }
+
+    .split-7-5 > :nth-child(2) {
+      grid-column: 8 / span 5;
+    }
+
+    /* 5/7 · cols 1–5 + 6–12 (Problem, lámina sticky / lista) */
+    .split-5-7 > :nth-child(1) {
+      grid-column: 1 / span 5;
+    }
+
+    .split-5-7 > :nth-child(2) {
+      grid-column: 6 / span 7;
+    }
+
+    /* 4/8 · cols 1–4 + 5–12 (Benefits, lámina / lead) */
+    .split-4-8 > :nth-child(1) {
+      grid-column: 1 / span 4;
+    }
+
+    .split-4-8 > :nth-child(2) {
+      grid-column: 5 / span 8;
+    }
+
+    /* 8/4 · cols 1–8 + 9–12 (cabecera con nota lateral) */
+    .split-8-4 > :nth-child(1) {
+      grid-column: 1 / span 8;
+    }
+
+    .split-8-4 > :nth-child(2) {
+      grid-column: 9 / span 4;
+    }
+
+    /* 3/9 · cols 1–3 + 4–12 (FAQ, rail / acordeón) */
+    .split-3-9 > :nth-child(1) {
+      grid-column: 1 / span 3;
+    }
+
+    .split-3-9 > :nth-child(2) {
+      grid-column: 4 / span 9;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Reglas y divisores de catálogo · siempre 1 px
+     ══════════════════════════════════════════════════════════════════════ */
+  .rule-top {
+    border-block-start: var(--type-rule) solid var(--type-hairline);
+  }
+
+  .rule-top-strong {
+    border-block-start: var(--type-rule) solid var(--type-hairline-strong);
+  }
+
+  .rule-bottom {
+    border-block-end: var(--type-rule) solid var(--type-hairline);
+  }
+
+  .rule-bottom-strong {
+    border-block-end: var(--type-rule) solid var(--type-hairline-strong);
+  }
+
+  /* Ledger de filas: primera regla al 22 %, intermedias al 9 %, cierre al 9 %. */
+  .catalog-rows > :first-child {
+    border-block-start: var(--type-rule) solid var(--type-hairline-strong);
+  }
+
+  .catalog-rows > * + * {
+    border-block-start: var(--type-rule) solid var(--type-hairline);
+  }
+
+  .catalog-rows > :last-child {
+    border-block-end: var(--type-rule) solid var(--type-hairline);
+  }
+
+  /* Celdas de métricas: reglas verticales de 1 px entre columnas. */
+  .catalog-divide > * + * {
+    border-inline-start: var(--type-rule) solid var(--type-hairline);
+  }
+}

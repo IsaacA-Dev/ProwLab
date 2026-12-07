@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
-import { GlowBorder, Shine } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { SpecimenStage } from '../components/ui/SpecimenStage'
 import { useInView } from '../hooks/useInView'
@@ -9,11 +8,19 @@ import { cn } from '../lib/cn'
 
 const CHAMELEON = PHYLOPIC_ASSETS[2]
 
+const SMALL_TITLE =
+  'type-title-2 max-lg:[font-size:var(--text-title-1)] max-lg:[line-height:var(--leading-title-1)] max-lg:[letter-spacing:var(--tracking-title-1)]'
+
+const SMALL_DESC =
+  'type-small mt-3 text-ink-secondary max-lg:[font-size:var(--text-body)] max-lg:[line-height:var(--leading-body)]'
+
 interface Benefit {
   title: string
-  description: ReactNode
-  span: string
+  description: string
   meta: string
+  span: string
+  titleClass: string
+  descriptionClass: string
 }
 
 const BENEFITS: Benefit[] = [
@@ -21,110 +28,125 @@ const BENEFITS: Benefit[] = [
     title: 'Escala sin perder nitidez',
     description:
       'Cada silueta es un SVG de PhyloPic: nítida a cualquier tamaño, sin recompresión ni artefactos de píxel.',
-    span: 'sm:col-span-2 xl:col-span-4',
     meta: 'vector / nitidez',
+    span: 'lg:col-span-8',
+    titleClass: 'type-display-3',
+    descriptionClass: 'type-lead mt-3 text-ink-secondary',
   },
   {
     title: 'Peso mínimo',
     description:
       'Ocho archivos locales optimizados con SVGO. Sin CDN de imágenes ni texturas rasterizadas.',
-    span: 'xl:col-span-2',
     meta: 'SVGO / local',
+    span: 'lg:col-span-4',
+    titleClass: 'type-title-1',
+    descriptionClass: SMALL_DESC,
   },
   {
     title: 'Duotono con dirección',
     description:
-      'Mint, ultravioleta y cromo profundo sobre la anatomía real, con aura y sheen contenidos.',
-    span: 'xl:col-span-2',
-    meta: 'mint / uv / cromo',
+      'Hueso, grafito y petróleo sobre la anatomía real. El acento solo aparece al interactuar.',
+    meta: 'duotono / rim',
+    span: 'lg:col-span-4',
+    titleClass: 'type-title-1',
+    descriptionClass: SMALL_DESC,
   },
   {
     title: 'Interacción real',
     description:
-      'Hover, focus y click reaniman la silueta con clip-path, escala elástica y pulsos de Anime.js 5.',
-    span: 'sm:col-span-2 xl:col-span-4',
-    meta: 'anime.js / pulso',
+      'El puntero, el teclado y el toque reaniman la silueta con un pulso de 420 ms.',
+    meta: 'pulso / 420 ms',
+    span: 'lg:col-span-5',
+    titleClass: SMALL_TITLE,
+    descriptionClass: SMALL_DESC,
   },
   {
-    title: 'Reduced motion primero',
-    description:
-      'Cada animación consulta prefers-reduced-motion y fija su estado final sin movimiento.',
-    span: 'xl:col-span-3',
-    meta: 'reduced-motion',
+    title: 'Movimiento reducido',
+    description: 'Estado final fijo. Sin desplazamiento.',
+    meta: 'motion',
+    span: 'lg:col-span-3',
+    titleClass: SMALL_TITLE,
+    descriptionClass: SMALL_DESC,
   },
   {
     title: 'Trazabilidad abierta',
-    description:
-      'UUID, autor, licencia y URL de origen en cada ficha. Nada de imágenes huérfanas.',
-    span: 'xl:col-span-3',
+    description: 'UUID, autor, licencia y origen en cada ficha.',
     meta: 'UUID / licencia',
+    span: 'lg:col-span-4',
+    titleClass: SMALL_TITLE,
+    descriptionClass: SMALL_DESC,
   },
 ]
 
-function BenefitCard({
+function PulseButton({
+  label,
+  onActivate,
+}: {
+  label: string
+  onActivate: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onActivate}
+      aria-label={`${label}: activar el pulso del camaleón`}
+      className="type-label inline-flex min-h-11 shrink-0 items-center text-ink-secondary underline decoration-[color:var(--hairline-strong)] underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-mint hover:decoration-mint focus-visible:text-mint focus-visible:decoration-mint"
+    >
+      Activar pulso
+    </button>
+  )
+}
+
+function BenefitCell({
   index,
   benefit,
   onActivate,
+  inView,
 }: {
   index: number
   benefit: Benefit
   onActivate: () => void
+  inView: boolean
 }) {
-  const content = (
-    <div className="flex h-full flex-col p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.15em]">
-        <span className="text-neon-mint">0{index + 1}</span>
-        <span className="text-pure-white/30">hover / focus</span>
-      </div>
-      <h3 className="mt-7 font-display text-xl font-medium tracking-[-0.025em] text-pure-white">
-        {benefit.title}
-      </h3>
-      <p className="mt-2 text-sm leading-6 text-pure-white/55">{benefit.description}</p>
-      <div className="mt-auto flex items-end justify-between gap-3 border-t border-pure-white/5 pt-3">
-        <span className="min-w-0 truncate font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/30">
-          {benefit.meta}
-        </span>
-        <span className="shrink-0 font-mono text-[8px] uppercase tracking-[0.14em] text-neon-mint/60">
-          Activar ↗
-        </span>
-      </div>
-    </div>
-  )
-
-  const interactionProps = {
-    tabIndex: 0,
-    onPointerEnter: onActivate,
-    onFocus: onActivate,
-    onClick: onActivate,
-    role: 'group',
-    'aria-label': `${benefit.title}. Activar el pulso del camaleón.`,
-  } as const
-
-  if (index % 2 === 0) {
-    return (
-      <GlowBorder
-        glowColor="mint"
-        className="h-full cursor-pointer active:scale-[0.997]"
-        {...interactionProps}
-      >
-        {content}
-      </GlowBorder>
-    )
+  const handlePointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'mouse') onActivate()
   }
 
   return (
-    <Shine
-      className="h-full cursor-pointer bg-petrol-green/15 transition-[scale] duration-150 ease-out-strong active:scale-[0.997]"
-      {...interactionProps}
+    <article
+      className={cn(
+        'sc-reveal group relative flex h-full flex-col border-t border-[color:var(--hairline)] px-0 py-6',
+        'transition-colors duration-200 ease-out-strong hover:bg-surface focus-within:bg-surface lg:border-t-0 lg:border-r lg:border-b lg:px-6 lg:py-4',
+        benefit.span,
+      )}
+      data-inview={inView || undefined}
+      style={{ '--sc-delay': `${(index + 1) * 36}ms` } as CSSProperties}
+      onPointerEnter={handlePointerEnter}
+      onFocus={onActivate}
     >
-      {content}
-    </Shine>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-mint opacity-0 transition-opacity duration-200 ease-out-strong group-hover:opacity-100 group-focus-within:opacity-100"
+      />
+
+      <span className="type-meta text-ink-meta-text tnum">
+        {String(index + 1).padStart(2, '0')}
+      </span>
+
+      <h3 className={cn('mt-3 text-ink', benefit.titleClass)}>{benefit.title}</h3>
+      <p className={cn('measure-body', benefit.descriptionClass)}>{benefit.description}</p>
+
+      <div className="mt-auto flex items-end justify-between gap-4 pt-3">
+        <span className="type-meta text-ink-meta-text">{benefit.meta}</span>
+        <PulseButton label={benefit.title} onActivate={onActivate} />
+      </div>
+    </article>
   )
 }
 
 export function BenefitsSection() {
   const [pulseKey, setPulseKey] = useState(0)
-  const { ref: artRef, inView } = useInView<HTMLDivElement>()
+  const { ref: artRef, inView: artInView } = useInView<HTMLDivElement>()
   const { ref: bentoRef, inView: bentoInView } = useInView<HTMLDivElement>({
     threshold: 0.1,
     rootMargin: '0px 0px -8% 0px',
@@ -132,87 +154,86 @@ export function BenefitsSection() {
 
   const triggerPulse = () => setPulseKey((key) => key + 1)
 
+  const handlePlatePointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'mouse') triggerPulse()
+  }
+
   return (
     <section
       id="benefits"
       aria-labelledby="benefits-title"
-      className="scene-benefits scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="scene-benefits rule-bottom scroll-mt-28 py-16 lg:py-24 xl:py-32 md:scroll-mt-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <SectionHeading
-          id="benefits-title"
-          eyebrow="02 // LA SOLUCIÓN"
-          title="Siluetas que se adaptan como un camaleón."
-          description="Ocho especies reales, tratadas como piezas editoriales. La anatomía permanece; la luz, el color y el movimiento se coreografían con Anime.js 5."
-          className="max-w-3xl"
-        />
+      <div className="container-page">
+        <div className="grid-12 items-end">
+          <div className="col-span-12 lg:col-span-7">
+            <SectionHeading
+              id="benefits-title"
+              eyebrow="02 / Solución"
+              title="Siluetas que se adaptan como un camaleón."
+            />
+          </div>
+          <div className="col-span-12 lg:col-span-4 lg:col-start-9 lg:pb-2">
+            <p className="type-body measure-desc text-ink-secondary">
+              Ocho especies reales, tratadas como piezas editoriales. La anatomía permanece; la
+              luz, el color y el movimiento se coreografían con Anime.js 5.
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-8">
-          <div className="sc-pin">
+        <div
+          ref={bentoRef}
+          className="rule-top-strong mt-8 grid grid-cols-1 lg:mt-16 lg:grid-cols-12 lg:grid-rows-[240px_240px_200px]"
+        >
+          <div
+            role="group"
+            aria-label="Espécimen 03: Chamaeleo chamaeleon"
+            className="sc-reveal group relative flex h-full flex-col border-[color:var(--hairline)] py-6 transition-colors duration-200 ease-out-strong hover:bg-surface focus-within:bg-surface lg:col-span-4 lg:row-span-2 lg:border-r lg:border-b lg:py-6"
+            data-inview={bentoInView || undefined}
+            onPointerEnter={handlePlatePointerEnter}
+            onFocus={triggerPulse}
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-mint opacity-0 transition-opacity duration-200 ease-out-strong group-hover:opacity-100 group-focus-within:opacity-100"
+            />
+
             <SpecimenStage
               label="Espécimen 03 / Chamaeleo chamaeleon"
-              meta="PhyloPic · duotono mint"
+              meta="Chamaeleonidae · Alex Slavenko / CC0 1.0"
               figure="FIG. 03"
+              className="flex-1"
             >
-              <div ref={artRef} className="sc-benefits-art relative isolate">
-                <div
-                  aria-hidden="true"
-                  className="sc-benefits-aura pointer-events-none absolute inset-0 -z-10"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
-                >
-                  Chamaeleonidae / 36°N
-                </span>
+              <div ref={artRef}>
                 <PhyloPicSilhouette
                   asset={CHAMELEON}
                   alt=""
                   tone="mint"
                   variant="duotone"
-                  reveal={inView}
+                  reveal={artInView}
                   pulseKey={pulseKey}
                   interactive
-                  ghost
                   parallax={12}
                   stageClassName="aspect-[4/3]"
                 />
-                <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
-                  <span className="text-pure-white/45">Chamaeleo chamaeleon</span>
-                  <span className="text-neon-mint/70">Chamaeleonini</span>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-pure-white/10 pt-3 font-mono text-[8px] uppercase tracking-[0.14em]">
-                <span className="text-pure-white/35">Alex Slavenko / CC0</span>
-                <span className="text-neon-mint/70">Pulso reactivo</span>
               </div>
             </SpecimenStage>
-            <p className="mt-3 font-mono text-[8px] uppercase leading-5 tracking-[0.14em] text-pure-white/35">
-              Hover, focus o click en un bloque
-              <br />
-              <span className="text-neon-mint">→ el camaleón responde con un pulso</span>
-            </p>
+
+            <div className="mt-3 flex items-end justify-between gap-4 pt-3">
+              <span className="type-meta text-ink-meta-text">Pulso reactivo</span>
+              <PulseButton label="Chamaeleo chamaeleon" onActivate={triggerPulse} />
+            </div>
           </div>
 
-          <div
-            ref={bentoRef}
-            className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-6"
-          >
-            {BENEFITS.map((benefit, index) => (
-              <div
-                key={benefit.title}
-                className={cn('sc-reveal h-full', benefit.span)}
-                data-inview={bentoInView || undefined}
-                style={{ '--sc-delay': `${index * 46}ms` } as CSSProperties}
-              >
-                <BenefitCard
-                  index={index}
-                  benefit={benefit}
-                  onActivate={triggerPulse}
-                />
-              </div>
-            ))}
-          </div>
+          {BENEFITS.map((benefit, index) => (
+            <BenefitCell
+              key={benefit.title}
+              index={index}
+              benefit={benefit}
+              onActivate={triggerPulse}
+              inView={bentoInView}
+            />
+          ))}
         </div>
       </div>
     </section>

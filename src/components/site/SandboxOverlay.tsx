@@ -11,8 +11,9 @@ export interface SandboxOverlayProps {
 }
 
 /**
- * Superficie de pantalla completa para conservar el laboratorio de pruebas.
- * Bloquea el scroll del documento, escucha Escape y devuelve el foco al abrirse.
+ * Superficie de pantalla completa para el banco de pruebas.
+ * Bloquea el scroll del documento, escucha Escape, atrapa el foco y devuelve
+ * el foco al control de origen al desmontarse. Sin blur ni sombra.
  */
 export function SandboxOverlay({ open, mounted, onClose }: SandboxOverlayProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -78,13 +79,13 @@ export function SandboxOverlay({ open, mounted, onClose }: SandboxOverlayProps) 
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="ProwLab Sandbox"
+      aria-labelledby="sandbox-title"
       data-state={open ? 'open' : 'closed'}
       className={cn(
-        'fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-obsidian',
-        'transition-[opacity,scale] duration-200 ease-out-strong',
-        'starting:opacity-0 starting:scale-[0.985]',
-        'data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 data-[state=closed]:scale-[0.99] data-[state=closed]:duration-150',
+        'fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-obsidian text-ink',
+        'transition-opacity duration-200 ease-out-strong',
+        'starting:opacity-0',
+        'data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 data-[state=closed]:duration-150',
       )}
     >
       <button
@@ -93,12 +94,12 @@ export function SandboxOverlay({ open, mounted, onClose }: SandboxOverlayProps) 
         onClick={onClose}
         aria-label="Cerrar sandbox (Esc)"
         title="Cerrar sandbox"
-        className="fixed right-4 bottom-4 z-[110] inline-flex size-12 items-center justify-center rounded-full border border-neon-mint/35 bg-obsidian/95 font-mono text-[8px] uppercase tracking-[0.16em] text-neon-mint shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[background-color,border-color,scale] duration-150 ease-out-strong hover:border-neon-mint hover:bg-neon-mint/10 active:scale-[0.96] sm:right-6 sm:bottom-6 sm:size-auto sm:min-h-11 sm:gap-2 sm:px-4 sm:py-2.5"
+        className="fixed right-4 bottom-4 z-[110] inline-flex size-11 items-center justify-center rounded-xs border border-[color:var(--hairline-strong)] bg-obsidian font-mono text-[11px] tracking-[0.12em] text-ink-secondary uppercase transition-[color,border-color,background-color] duration-150 ease-out-strong hover:text-ink focus-visible:text-ink max-xl:mb-[env(safe-area-inset-bottom)] xl:top-4 xl:bottom-auto xl:h-11 xl:w-auto xl:gap-2 xl:px-3"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
-          className="size-4 sm:hidden"
+          className="size-4 xl:hidden"
           fill="none"
         >
           <path
@@ -108,13 +109,13 @@ export function SandboxOverlay({ open, mounted, onClose }: SandboxOverlayProps) 
             strokeLinecap="round"
           />
         </svg>
-        <span className="hidden sm:inline">Cerrar</span>
-        <span aria-hidden="true" className="hidden text-pure-white/45 sm:inline">
+        <span className="hidden xl:inline">Cerrar</span>
+        <span aria-hidden="true" className="hidden text-ink-meta-text xl:inline">
           Esc
         </span>
       </button>
 
-      <div className="min-h-svh pb-24">
+      <div className="min-h-svh pb-24 xl:pb-0">
         <SandboxView />
       </div>
     </div>

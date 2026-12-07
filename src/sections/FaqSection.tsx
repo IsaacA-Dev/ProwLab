@@ -18,12 +18,12 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: '¿De verdad no hay ni una sola imagen PNG o JPG en el sitio?',
     answer:
-      'Sí. El fondo de escamas y el favicon son SVG puro, y el pipeline de GitHub Actions falla automáticamente si alguien intenta subir una imagen raster.',
+      'Sí. El fondo de escamas y el favicon son SVG puro, y el pipeline de GitHub Actions falla si alguien intenta subir una imagen raster.',
   },
   {
     question: '¿De dónde salen las siluetas?',
     answer:
-      'De PhyloPic. Cada SVG se descarga desde vectorFile, se optimiza con SVGO y se registra con UUID, autor, licencia y URL de origen. Ocho especies, todas con licencia CC0 o CC BY.',
+      'De PhyloPic. Cada SVG se descarga del archivo vectorial original, se optimiza con SVGO y se registra con UUID, autor, licencia y URL de origen. Ocho especies, todas con licencia CC0 o CC BY.',
   },
   {
     question: '¿Por qué reptiles?',
@@ -31,14 +31,14 @@ const FAQ_ITEMS: FaqItem[] = [
       'Sus anatomías —caparazones, escamas, mandíbulas— se leen con claridad como silueta. PhyloPic aporta el rigor científico; la dirección de arte las convierte en ProwLab.',
   },
   {
-    question: '¿Qué stack impulsa ProwLab?',
+    question: '¿Con qué está construido ProwLab?',
     answer:
       'Vite 8, React 19, TypeScript, Tailwind CSS 4, Anime.js 5 y despliegue automático en GitHub Pages.',
   },
   {
-    question: '¿Cómo se comporta con reduced motion?',
+    question: '¿Qué ocurre si activo el movimiento reducido?',
     answer:
-      'Cada efecto consulta prefers-reduced-motion: el líquido salta al estado final, el morph no anima, el ripple no se crea y la silueta aparece sin clip-path.',
+      'Cada efecto consulta la preferencia de movimiento reducido: el líquido salta al estado final, la transición a carga no anima, la onda no se crea y la silueta aparece sin recorte.',
   },
 ]
 
@@ -46,137 +46,150 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
   const [pulseKey, setPulseKey] = useState(0)
   const { ref: artRef, inView } = useInView<HTMLDivElement>()
+  const { ref: listRef, inView: listInView } = useInView<HTMLDivElement>({
+    threshold: 0.1,
+    rootMargin: '0px 0px -8% 0px',
+  })
 
   const toggleQuestion = (index: number) => {
-    const next = openIndex === index ? null : index
-    setOpenIndex(next)
-    if (next !== null) setPulseKey((key) => key + 1)
+    if (openIndex === index) {
+      setOpenIndex(null)
+      return
+    }
+
+    setOpenIndex(index)
+    setPulseKey((key) => key + 1)
   }
+
+  const openLabel = openIndex === null ? '00' : String(openIndex + 1).padStart(2, '0')
 
   return (
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="rule-bottom scroll-mt-28 py-16 lg:py-24 xl:py-32 md:scroll-mt-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <SectionHeading
-          id="faq-title"
-          eyebrow="04 // PREGUNTAS FRECUENTES"
-          title="Lo que hay bajo la piel."
-          description="Curaduría, stack y decisiones de movimiento, sin letra pequeña."
-          className="max-w-3xl"
-        />
+      <div className="container-page">
+        <div className="split-3-9">
+          <div className="sc-pin">
+            <SectionHeading
+              id="faq-title"
+              eyebrow="04 / Preguntas"
+              title="Lo que hay bajo la piel."
+              description="Curaduría, construcción y decisiones de movimiento, sin letra pequeña."
+              size="rail"
+            />
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-8">
-          <div>
-            <SpecimenStage
-              label="Espécimen 05 / Testudo hermanni"
-              meta="PhyloPic · duotono cromado"
-              figure="FIG. 05"
-            >
-              <div ref={artRef} className="relative">
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
-                >
-                  Testudinidae / 41°N
-                </span>
-                <PhyloPicSilhouette
-                  asset={TORTOISE}
-                  alt=""
-                  tone="chrome"
-                  variant="duotone"
-                  reveal={inView}
-                  pulseKey={pulseKey}
-                  interactive
-                  ghost
-                  stageClassName="aspect-[4/3]"
-                />
-                <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
-                  <span className="text-pure-white/45">Testudo hermanni</span>
-                  <span className="text-neon-mint/70">Testudinidae</span>
+            <div className="mt-6">
+              <SpecimenStage
+                label="Espécimen 05 / Testudo hermanni"
+                meta="Testudinidae · Carola Mauel / CC0 1.0"
+                figure="FIG. 05"
+              >
+                <div ref={artRef}>
+                  <PhyloPicSilhouette
+                    asset={TORTOISE}
+                    alt=""
+                    tone="chrome"
+                    variant="duotone"
+                    reveal={inView}
+                    pulseKey={pulseKey}
+                    interactive
+                    stageClassName="aspect-[4/3]"
+                  />
                 </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-pure-white/10 pt-3 font-mono text-[8px] uppercase tracking-[0.14em]">
-                <span className="text-pure-white/35">Carola Mauel / CC0</span>
-                <span className="text-neon-mint/70">Pulso por respuesta</span>
-              </div>
-            </SpecimenStage>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/35">
-              <span>
-                Abierta{' '}
-                <span className="text-neon-mint">
-                  {openIndex === null ? '00' : `0${openIndex + 1}`}
-                </span>{' '}
-                / 05
-              </span>
-              <span>Una respuesta a la vez</span>
+              </SpecimenStage>
             </div>
+
+            <p className="type-meta mt-4 text-ink-meta-text">
+              Abierta <span className="tnum text-mint">{openLabel}</span> / 05
+            </p>
           </div>
 
-          <div className="space-y-3">
+          <div ref={listRef}>
             {FAQ_ITEMS.map((item, index) => {
               const open = openIndex === index
               const panelId = `faq-panel-${index}`
+              const buttonId = `faq-question-${index}`
 
               return (
                 <div
                   key={item.question}
                   className={cn(
-                    'overflow-hidden rounded-2xl border bg-obsidian/45 transition-colors duration-200 ease-out-strong',
+                    'sc-reveal border-t',
                     open
-                      ? 'border-neon-mint/30'
-                      : 'border-pure-white/10 hover:border-pure-white/20',
+                      ? 'border-t-[color:var(--hairline-strong)]'
+                      : 'border-t-[color:var(--hairline)]',
+                    index === FAQ_ITEMS.length - 1 &&
+                      'border-b border-b-[color:var(--hairline)]',
                   )}
+                  data-inview={listInView || undefined}
                 >
-                  <Ripple
-                    unstyled
-                    rippleColor={open ? 'mint' : 'purple'}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => toggleQuestion(index)}
-                    className="px-4 py-4 hover:bg-pure-white/[0.025] sm:px-5"
-                  >
-                    <span className="flex w-full items-center gap-4">
-                      <span className="font-mono text-[9px] text-neon-mint">0{index + 1}</span>
-                      <span className="flex-1 text-left font-display text-base font-medium tracking-[-0.01em] text-pure-white sm:text-lg">
-                        {item.question}
+                  <h3 className="m-0">
+                    <Ripple
+                      unstyled
+                      rippleColor="mint"
+                      id={buttonId}
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      onClick={() => toggleQuestion(index)}
+                      className="group min-h-16 w-full px-0 text-left lg:min-h-20"
+                    >
+                      <span className="flex w-full items-center gap-4 py-4 lg:py-6">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'type-meta w-6 shrink-0 tnum',
+                            open ? 'text-mint' : 'text-ink-meta-text',
+                          )}
+                        >
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+
+                        <span
+                          className={cn(
+                            'type-title-1 flex-1 text-left transition-colors duration-200 ease-out-strong max-lg:[font-size:var(--text-title-2)] max-lg:[line-height:var(--leading-title-2)] max-lg:[letter-spacing:var(--tracking-title-2)]',
+                            open
+                              ? 'text-ink'
+                              : 'text-ink-secondary group-hover:text-ink',
+                          )}
+                        >
+                          {item.question}
+                        </span>
+
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'relative size-5 shrink-0',
+                            open ? 'text-mint' : 'text-ink-secondary',
+                          )}
+                        >
+                          <span className="absolute top-1/2 left-0 h-px w-5 -translate-y-1/2 bg-current" />
+                          <span
+                            className={cn(
+                              'absolute top-0 left-1/2 h-5 w-px -translate-x-1/2 bg-current transition-transform duration-[160ms] ease-in-out-strong',
+                              open && 'rotate-90',
+                            )}
+                          />
+                        </span>
                       </span>
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 20 20"
-                        className={cn(
-                          'size-4 shrink-0 transition-[rotate,color] duration-200 ease-in-out-strong',
-                          open ? 'rotate-45 text-neon-mint' : 'text-pure-white/35',
-                        )}
-                        fill="none"
-                      >
-                        <path
-                          d="M10 3v14M3 10h14"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                    </span>
-                  </Ripple>
+                    </Ripple>
+                  </h3>
 
                   <div
                     id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
                     aria-hidden={!open}
-                    className={cn(
-                      'grid transition-[grid-template-rows] duration-200 ease-out-strong',
-                      open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-                    )}
+                    className={cn(open ? 'block' : 'hidden')}
                   >
-                    <div className="overflow-hidden">
-                      <p
-                        className={cn(
-                          'px-4 pb-5 pl-[3rem] text-sm leading-6 text-pure-white/55 transition-opacity duration-200 ease-out-strong sm:px-5 sm:pl-[3.5rem]',
-                          open ? 'opacity-100' : 'opacity-0',
-                        )}
-                      >
+                    <div
+                      className={cn(
+                        'transition-opacity duration-[160ms] ease-out-strong',
+                        open ? 'opacity-100 starting:opacity-0' : 'opacity-0',
+                      )}
+                    >
+                      <p className="type-body measure-faq pb-6 pl-6 text-ink-secondary lg:pl-12">
                         {item.answer}
                       </p>
                     </div>

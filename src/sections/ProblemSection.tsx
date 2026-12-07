@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../components/animals'
 import { GlowBorder } from '../components/effects'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { SpecimenStage } from '../components/ui/SpecimenStage'
 import { useInView } from '../hooks/useInView'
+import { cn } from '../lib/cn'
 
 const VIPER = PHYLOPIC_ASSETS[1]
 
@@ -16,55 +19,56 @@ const PROBLEMS = [
   {
     title: 'Interfaces planas y predecibles',
     description:
-      'El fade de 200 ms en hover ya no comunica intención. No hay física, no hay respuesta, no hay memoria.',
-    meta: 'motion / respuesta / memoria',
+      'El desvanecido de 200 ms ya no comunica intención. No hay física, ni respuesta, ni memoria.',
+    meta: 'movimiento / respuesta / memoria',
   },
   {
     title: 'Miedo a experimentar',
     description:
       'En proyectos corporativos casi nunca hay espacio para morphing, trazos reactivos o siluetas que respiran.',
-    meta: 'cultura / riesgo / craft',
+    meta: 'cultura / riesgo / oficio',
   },
 ] as const
 
 export function ProblemSection() {
+  const [artKey, setArtKey] = useState(0)
   const { ref: artRef, inView } = useInView<HTMLDivElement>()
+  const { ref: listRef, inView: listInView } = useInView<HTMLOListElement>({
+    threshold: 0.12,
+    rootMargin: '0px 0px -8% 0px',
+  })
 
   return (
     <section
       id="problem"
       aria-labelledby="problem-title"
-      className="scene-problem scroll-mt-32 border-b border-pure-white/10 py-16 sm:py-20 lg:py-24 md:scroll-mt-24"
+      className="scene-problem rule-bottom scroll-mt-28 py-16 lg:py-24 xl:py-32 md:scroll-mt-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <SectionHeading
-          id="problem-title"
-          eyebrow="01 // EL PROBLEMA"
-          title="La web moderna se siente igual en todos lados."
-          description="Plantillas genéricas, fotos de stock de 4 MB y botones sin vida. La fauna vectorial quedó atrapada en el mismo layout de siempre."
-          className="max-w-3xl"
-        />
+      <div className="container-page">
+        <div className="split-5-7 items-end">
+          <SectionHeading
+            id="problem-title"
+            eyebrow="01 / Problema"
+            title="La web se siente igual en todas partes."
+            description="Plantillas genéricas, fotos de stock de 4 MB y botones sin vida. La fauna vectorial quedó atrapada en el mismo layout de siempre."
+          />
+          <p className="type-meta text-ink-meta-text lg:pb-2 lg:text-right">
+            Tres fricciones.
+            <br />
+            Un criterio editorial.
+          </p>
+        </div>
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <div className="sc-pin flex flex-col">
+        <div className="split-5-7 rule-top mt-8 pt-8 lg:mt-16 lg:pt-16">
+          <div ref={artRef} className="sc-pin">
             <SpecimenStage
               label="Espécimen 02 / Vipera berus"
-              meta="PhyloPic · duotono ultravioleta"
+              meta="Viperidae · Beth Reinke / CC0 1.0"
               figure="FIG. 02"
-              className="h-full"
             >
-              <div ref={artRef} className="sc-problem-art relative isolate">
-                <div
-                  aria-hidden="true"
-                  className="sc-problem-aura pointer-events-none absolute inset-0 -z-10"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 left-2 z-10 font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/30"
-                >
-                  Viperinae / 61°N
-                </span>
+              <div className="sc-problem-art relative">
                 <PhyloPicSilhouette
+                  key={artKey}
                   asset={VIPER}
                   alt=""
                   tone="ultraviolet"
@@ -74,50 +78,56 @@ export function ProblemSection() {
                   parallax={14}
                   stageClassName="aspect-[4/3]"
                 />
-                <div className="pointer-events-none absolute inset-x-2 bottom-1 flex items-end justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.16em]">
-                  <span className="text-pure-white/45">Vipera berus</span>
-                  <span className="text-ultraviolet/80">Viperidae</span>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-pure-white/10 pt-3 font-mono text-[8px] uppercase tracking-[0.14em]">
-                <span className="text-pure-white/35">Beth Reinke / CC0</span>
-                <span className="text-ultraviolet/70">Hover · focus</span>
               </div>
             </SpecimenStage>
-            <p className="mt-3 font-mono text-[8px] uppercase leading-5 tracking-[0.14em] text-pure-white/35">
-              La silueta conserva la anatomía real
-              <br />
-              <span className="text-ultraviolet">→ la dirección de arte la vuelve ProwLab</span>
-            </p>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[color:var(--hairline)] pt-2">
+              <p className="type-meta measure-desc text-ink-meta-text">
+                La silueta conserva la anatomía real. La dirección de arte la vuelve ProwLab.
+              </p>
+              <button
+                type="button"
+                onClick={() => setArtKey((key) => key + 1)}
+                className="type-label inline-flex min-h-11 shrink-0 items-center gap-2 text-ink-secondary transition-colors duration-150 ease-out-strong hover:text-ink focus-visible:text-ink"
+              >
+                Reanimar
+                <span aria-hidden="true">↻</span>
+              </button>
+            </div>
           </div>
 
-          <div className="grid gap-4 lg:gap-6">
+          <ol ref={listRef}>
             {PROBLEMS.map((problem, index) => (
-              <GlowBorder
+              <li
                 key={problem.title}
-                glowColor="purple"
-                className="h-full lg:min-h-[15.5rem]"
+                className="sc-reveal"
+                data-inview={listInView || undefined}
+                style={{ '--sc-delay': `${index * 60}ms` } as CSSProperties}
               >
-                <div className="flex h-full gap-4 p-5 sm:p-6">
-                  <span className="font-mono text-[10px] text-ultraviolet">
-                    0{index + 1}
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <h3 className="font-display text-xl font-medium tracking-[-0.025em] text-pure-white">
-                      {problem.title}
-                    </h3>
-                    <p className="mt-2 max-w-xl text-sm leading-6 text-pure-white/55">
-                      {problem.description}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-pure-white/5 pt-3 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/25">
-                      <span>{problem.meta}</span>
-                      <span className="text-ultraviolet/50">0{index + 1}</span>
+                <GlowBorder
+                  glowColor="purple"
+                  className={cn(
+                    index === 0 && 'border-t-[color:var(--hairline-strong)]!',
+                    index === PROBLEMS.length - 1 &&
+                      'border-b border-b-[color:var(--hairline)]',
+                  )}
+                >
+                  <div className="flex gap-4 py-6 lg:gap-6 lg:py-8">
+                    <span className="type-meta w-6 shrink-0 pt-1 text-ink-meta-text tnum">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="type-display-3 text-ink">{problem.title}</h3>
+                      <p className="type-body measure-lead mt-3 text-ink-secondary">
+                        {problem.description}
+                      </p>
+                      <p className="type-meta mt-6 text-ink-meta-text">{problem.meta}</p>
                     </div>
                   </div>
-                </div>
-              </GlowBorder>
+                </GlowBorder>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </div>
     </section>

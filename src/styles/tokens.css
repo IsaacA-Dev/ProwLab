@@ -1,0 +1,113 @@
+/* ==========================================================================
+   ProwLab · Tokens de superficie
+   Escama Cyber · regla 85 / 12 / 3
+   --------------------------------------------------------------------------
+   Fuente de verdad del color, las reglas, los radios y el contenedor.
+   Los nombres heredados se conservan como alias con el mismo valor para no
+   romper utilidades existentes. Sin sombras, sin glass, sin neón gratuito.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ── 85 % · materia mate ─────────────────────────────────────────────── */
+  --color-obsidian: #090b10;
+  --color-surface: #0e1218;
+  --color-surface-hover: #131820;
+  --color-ink: #f4f6f8;
+  --color-ink-secondary: #9aa4b2;
+  /* #647082 solo decora; el texto pequeño informativo usa ink-meta-text. */
+  --color-ink-meta: #647082;
+  --color-ink-meta-text: #8a94a3;
+
+  /* ── 12 % · petróleo ─────────────────────────────────────────────────── */
+  --color-petrol: #0d3b2e;
+  --color-petrol-surface: #0b1f1d;
+  --color-petrol-deep: #07130f;
+
+  /* ── 3 % · acento ────────────────────────────────────────────────────── */
+  --color-mint: #00dc82;
+  --color-violet: #a855f7;
+
+  /* ── Reglas estructurales · siempre 1 px ─────────────────────────────── */
+  --hairline: rgba(244, 246, 248, 0.09);
+  --hairline-strong: rgba(244, 246, 248, 0.22);
+  --hairline-accent: color-mix(in srgb, var(--color-mint) 55%, transparent);
+  --rule: 1px;
+
+  /* ── Radios · precisión de catálogo, no píldoras ─────────────────────── */
+  --radius-0: 0px;
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-circle: 9999px;
+
+  /* ── Elevación ───────────────────────────────────────────────────────── */
+  --shadow: none;
+
+  /* ── Contenedor y gutter ─────────────────────────────────────────────── */
+  --container-max: 1312px;
+  --gutter: clamp(1.25rem, 4.4vw, 4rem);
+  --gutter-min: 1.25rem;
+  --gutter-max: 4rem;
+
+  /* ── Escala de espacio · 4 … 192, sin valores intermedios ────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-40: 160px;
+  --space-48: 192px;
+
+  /* ── Controles ───────────────────────────────────────────────────────── */
+  --tap-target: 44px;
+  --control-height: 56px;
+  --nav-height: 64px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* Scrollbar: 8 px, pista obsidiana, pulgar petróleo apagado */
+  --color-scrollbar-thumb: #1a2620;
+  --color-scrollbar-thumb-hover: #22332b;
+
+  /* ── Textura matemática de escamas · opacidad efectiva < 0.04 ───────── */
+  --texture-ink: rgba(244, 246, 248, 0.028);
+  --texture-cell-w: 96px;
+  --texture-cell-h: 48px;
+  --texture-mask: linear-gradient(to bottom, black 0%, black 62%, transparent 100%);
+
+  /* ── Alias heredados · mismo valor, nunca un segundo sistema ─────────── */
+  --color-pure-white: #f4f6f8;
+  --color-neon-mint: #00dc82;
+  --color-petrol-green: #0d3b2e;
+  --color-ultraviolet: #a855f7;
+
+  /* Alias de movimiento heredados; la fuente de verdad vive en motion.css */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Gutters exactos en los viewports de referencia; por debajo de 768 px
+   el clamp mantiene la transición fluida hasta los 20 px de 390. */
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 3rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  :root {
+    --gutter: 4rem;
+  }
+}

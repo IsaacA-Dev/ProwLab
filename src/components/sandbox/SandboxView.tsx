@@ -1,84 +1,53 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { PHYLOPIC_ASSETS, PhyloPicSilhouette } from '../animals'
-import type { SilhouetteTone } from '../animals'
 import { GlowBorder, LiquidFill, MorphToLoader, Ripple, Shine } from '../effects'
 import type { GlowColor, MorphStatus, RippleColor } from '../effects'
-import { useInView } from '../../hooks/useInView'
 import { cn } from '../../lib/cn'
 
 const REPO_URL = 'https://github.com/IsaacA-Dev/ProwLab'
 
 const COLOR_TOKENS = [
   { name: 'obsidian', hex: '#090B10', role: 'Fondo global' },
-  { name: 'neon-mint', hex: '#00DC82', role: 'Trazos / foco' },
-  { name: 'petrol-green', hex: '#0D3B2E', role: 'Superficies' },
-  { name: 'ultraviolet', hex: '#A855F7', role: 'Acento / loader' },
-  { name: 'pure-white', hex: '#FFFFFF', role: 'Texto principal' },
+  { name: 'surface', hex: '#0E1218', role: 'Superficie de fila' },
+  { name: 'petrol', hex: '#0D3B2E', role: 'Campo de espécimen' },
+  { name: 'mint', hex: '#00DC82', role: 'Foco / éxito' },
+  { name: 'violet', hex: '#A855F7', role: 'Fluido / carga' },
 ] as const
 
 const TYPE_TOKENS = [
   {
     role: 'Display',
-    family: 'Space Grotesk',
-    sample: 'Espécimen 001',
-    className: 'font-display text-3xl font-semibold tracking-[-0.04em]',
+    family: 'Space Grotesk Variable',
+    sample: 'Espécimen 004',
+    className: 'type-display-3 text-ink',
   },
   {
-    role: 'Body',
-    family: 'Inter',
-    sample: 'Anatomía digital con movimiento preciso.',
-    className: 'font-sans text-lg font-normal',
+    role: 'Cuerpo',
+    family: 'Inter Variable',
+    sample: 'Anatomía real sobre una retícula editorial.',
+    className: 'type-body text-ink-secondary',
   },
   {
-    role: 'Mono',
-    family: 'JetBrains Mono',
-    sample: "const scale = 'cyber'",
-    className: 'font-mono text-sm font-medium text-neon-mint',
+    role: 'Técnica',
+    family: 'JetBrains Mono Variable',
+    sample: 'Gekko gecko / CC0 1.0',
+    className: 'type-mono text-[11px] text-ink-secondary',
   },
 ] as const
 
+const SPEC_SHEET = [
+  ['theme', '85 / 12 / 3'],
+  ['runtime', 'React 19 · Vite 8'],
+  ['fauna', 'PhyloPic / SVG local'],
+  ['policy', '0 rásters'],
+  ['motion', 'Anime.js 5 / reduced-safe'],
+] as const
+
 const STATUS_LABEL: Record<MorphStatus, string> = {
-  idle: 'idle',
-  loading: 'loading',
-  success: 'success',
-}
-
-const TONES: readonly SilhouetteTone[] = ['mint', 'ultraviolet', 'chrome']
-
-function ScaleBackdrop() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-      style={{
-        maskImage: 'linear-gradient(to bottom, black 0%, black 58%, transparent 96%)',
-        WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 58%, transparent 96%)',
-      }}
-    >
-      <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <defs>
-          <pattern id="cyber-scales" width="96" height="48" patternUnits="userSpaceOnUse">
-            <g fill="none" strokeWidth="1">
-              <path
-                d="M-24 0A24 24 0 0 0 24 0M24 0A24 24 0 0 0 72 0M72 0A24 24 0 0 0 120 0"
-                stroke="#00dc82"
-                strokeOpacity="0.06"
-              />
-              <path
-                d="M0 24A24 24 0 0 0 48 24M48 24A24 24 0 0 0 96 24M96 24A24 24 0 0 0 144 24"
-                stroke="#a855f7"
-                strokeOpacity="0.035"
-              />
-            </g>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#cyber-scales)" />
-      </svg>
-      <div className="absolute -top-52 left-[3%] size-[38rem] rounded-full bg-neon-mint/[0.07] blur-[150px]" />
-      <div className="absolute top-[32%] right-[-12%] size-[34rem] rounded-full bg-ultraviolet/[0.08] blur-[170px]" />
-    </div>
-  )
+  idle: 'en reposo',
+  loading: 'procesando',
+  success: 'completado',
 }
 
 function SectionIntro({
@@ -95,53 +64,21 @@ function SectionIntro({
   meta: string
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[color:var(--hairline)] pb-4">
       <div>
-        <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-pure-white/45">
+        <p className="type-label text-ink-meta-text">
           {index} / {kicker}
         </p>
-        <h2
-          id={id}
-          className="mt-3 font-display text-3xl font-medium tracking-[-0.035em] text-pure-white sm:text-4xl"
-        >
+        <h2 id={id} className="type-title-1 mt-2 text-ink">
           {title}
         </h2>
       </div>
-      <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-pure-white/45">{meta}</p>
+      <p className="type-meta text-ink-meta-text">{meta}</p>
     </div>
   )
 }
 
-function EffectHeader({
-  index,
-  name,
-  trigger,
-  description,
-}: {
-  index: string
-  name: string
-  trigger: string
-  description: string
-}) {
-  return (
-    <>
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-neon-mint">
-          {index}
-        </span>
-        <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45">
-          {trigger}
-        </span>
-      </div>
-      <h3 className="mt-5 font-display text-2xl font-medium tracking-[-0.03em] text-pure-white">
-        {name}
-      </h3>
-      <p className="mt-2 text-sm leading-6 text-pure-white/50">{description}</p>
-    </>
-  )
-}
-
-function EffectCard({
+function EffectBlock({
   index,
   name,
   trigger,
@@ -157,14 +94,14 @@ function EffectCard({
   children: ReactNode
 }) {
   return (
-    <article
-      className={cn(
-        'relative flex min-h-[23rem] flex-col overflow-hidden rounded-3xl border border-pure-white/10 bg-petrol-green/15 p-6',
-        className,
-      )}
-    >
-      <EffectHeader index={index} name={name} trigger={trigger} description={description} />
-      <div className="mt-7 flex flex-1 items-center justify-center">{children}</div>
+    <article className={cn('flex min-h-[22rem] flex-col bg-surface p-6', className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-[color:var(--hairline)] pb-3">
+        <span className="type-label text-mint">{index}</span>
+        <span className="type-meta text-ink-meta-text">{trigger}</span>
+      </div>
+      <h3 className="type-title-2 mt-5 text-ink">{name}</h3>
+      <p className="type-small mt-2 text-ink-secondary">{description}</p>
+      <div className="mt-6 flex flex-1 items-center">{children}</div>
     </article>
   )
 }
@@ -181,14 +118,12 @@ function SegmentedControl<T extends string>({
   onChange: (value: T) => void
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45">
-        {label}
-      </span>
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="type-meta text-ink-meta-text">{label}</span>
       <div
         role="group"
         aria-label={label}
-        className="inline-flex rounded-full border border-pure-white/10 bg-obsidian/70 p-1"
+        className="inline-flex rounded-xs border border-[color:var(--hairline)] bg-obsidian p-0.5"
       >
         {options.map((option) => (
           <button
@@ -197,10 +132,10 @@ function SegmentedControl<T extends string>({
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              'rounded-full px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-[background-color,color,scale] duration-150 ease-out-strong active:scale-[0.96]',
+              'min-h-11 rounded-xs px-3 font-mono text-[11px] uppercase tracking-[0.12em] transition-[background-color,color] duration-150 ease-out-strong',
               value === option.value
-                ? 'bg-pure-white text-obsidian'
-                : 'text-pure-white/45 hover:text-pure-white',
+                ? 'bg-ink text-obsidian'
+                : 'text-ink-secondary hover:text-ink',
             )}
           >
             {option.label}
@@ -227,35 +162,40 @@ function Switch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn(
-        'relative h-7 w-12 shrink-0 rounded-full border transition-[background-color,border-color,scale] duration-150 ease-out-strong active:scale-[0.97]',
-        checked
-          ? 'border-neon-mint/50 bg-neon-mint/20'
-          : 'border-pure-white/15 bg-pure-white/5',
-      )}
+      className="relative inline-flex h-11 w-12 shrink-0 items-center justify-center active:scale-[0.97]"
     >
       <span
         className={cn(
-          'absolute top-1/2 size-5 -translate-y-1/2 rounded-full transition-[translate,background-color,box-shadow] duration-200 ease-out-strong',
+          'relative block h-7 w-12 rounded-full border transition-[background-color,border-color] duration-150 ease-out-strong',
           checked
-            ? 'translate-x-[1.55rem] bg-neon-mint shadow-[0_0_12px_rgba(0,220,130,0.6)]'
-            : 'translate-x-1 bg-pure-white/40',
+            ? 'border-mint/60 bg-mint/20'
+            : 'border-[color:var(--hairline-strong)] bg-white/[0.03]',
         )}
-      />
+      >
+        <span
+          className={cn(
+            'absolute top-1/2 size-5 -translate-y-1/2 rounded-full transition-[translate,background-color] duration-200 ease-out-strong',
+            checked ? 'translate-x-[1.55rem] bg-mint' : 'translate-x-1 bg-ink-meta-text',
+          )}
+        />
+      </span>
     </button>
   )
 }
 
+/**
+ * Banco de pruebas · hoja de especificaciones del sistema.
+ *
+ * Tokens, estados y demos viven sobre reglas de 1 px y superficies mates. No
+ * hay blur, sombras, píldoras ni semáforos: los cinco efectos se leen como
+ * instrumentos, no como tarjetas de feria.
+ */
 export function SandboxView() {
-  const [glowColor, setGlowColor] = useState<GlowColor>('mint')
+  const [glowColor, setGlowColor] = useState<GlowColor>('purple')
   const [shinePulse, setShinePulse] = useState(false)
   const [rippleColor, setRippleColor] = useState<RippleColor>('purple')
   const [morphStatus, setMorphStatus] = useState<MorphStatus>('idle')
   const [morphKey, setMorphKey] = useState(0)
-  const { ref: galleryRef, inView } = useInView<HTMLDivElement>({
-    threshold: 0.08,
-    rootMargin: '0px 0px -8% 0px',
-  })
 
   const resetMorph = () => {
     setMorphStatus('idle')
@@ -263,292 +203,234 @@ export function SandboxView() {
   }
 
   return (
-    <div className="relative isolate min-h-svh overflow-x-hidden bg-obsidian text-pure-white">
-      <ScaleBackdrop />
-
+    <div className="relative min-h-svh w-full bg-obsidian text-ink">
       <a
         href="#effects"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-neon-mint focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-obsidian"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-xs focus:bg-mint focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-obsidian focus-visible:outline-obsidian"
       >
         Saltar a los efectos
       </a>
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-pure-white/10 py-6">
-          <div className="flex items-center gap-3">
+      <header className="border-b border-[color:var(--hairline)]">
+        <div className="editorial-container flex h-14 items-center justify-between gap-4 md:h-[72px] xl:pr-24">
+          <div className="flex min-w-0 items-center gap-3">
             <img
               src={`${import.meta.env.BASE_URL}favicon.svg`}
-              width="40"
-              height="40"
+              width="24"
+              height="24"
               alt=""
-              className="size-10 rounded-xl shadow-[0_0_30px_-12px_rgba(0,220,130,0.9)] ring-1 ring-pure-white/10"
+              className="size-6 shrink-0"
             />
-            <div>
-              <p className="font-display text-xl font-semibold tracking-[-0.03em]">ProwLab</p>
-              <p className="font-mono text-[8px] uppercase tracking-[0.3em] text-pure-white/45">
-                PhyloPic + effects sandbox
-              </p>
-            </div>
+            <p className="shrink-0 font-display text-lg font-semibold tracking-[-0.03em] text-ink">
+              ProwLab
+            </p>
+            <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[color:var(--hairline)]" />
+            <p className="type-meta min-w-0 truncate text-ink-meta-text">
+              Sandbox / banco de pruebas
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-2 rounded-full border border-neon-mint/25 bg-neon-mint/[0.06] px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-neon-mint">
-              <span className="size-1.5 rounded-full bg-neon-mint shadow-[0_0_10px_#00dc82]" />
-              Build 005 · PhyloPic
-            </span>
+          <div className="hidden shrink-0 items-center gap-6 sm:flex">
+            <p className="type-meta text-ink-meta-text">Edición 005 / 2026</p>
             <a
               href={REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45 transition-colors hover:border-pure-white/25 hover:text-pure-white"
+              className="inline-flex min-h-11 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-mint"
             >
-              GitHub ↗
+              GitHub
+              <span aria-hidden="true">↗</span>
             </a>
-            <span className="rounded-full border border-ultraviolet/25 bg-ultraviolet/[0.07] px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-ultraviolet">
-              prow_ag
-            </span>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main>
-          <section
-            aria-labelledby="sandbox-title"
-            className="grid gap-12 border-b border-pure-white/10 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-24"
-          >
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-neon-mint">
-                // Design system + interaction lab
-              </p>
+      <main>
+        <section
+          aria-labelledby="sandbox-title"
+          className="border-b border-[color:var(--hairline)] py-12 lg:py-16"
+        >
+          <div className="editorial-container grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-6">
+            <div className="lg:col-span-7">
+              <p className="type-label text-ink-meta-text">Laboratorio de interacciones</p>
               <h1
                 id="sandbox-title"
-                className="mt-5 font-display text-6xl leading-[0.9] font-semibold tracking-[-0.04em] text-balance sm:text-7xl lg:text-8xl"
+                className="type-display-2 mt-4 max-w-[16ch] text-ink text-balance"
               >
-                Escama <span className="text-neon-mint">Cyber.</span>
+                Banco de pruebas
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-7 text-pure-white/60 sm:text-lg sm:leading-8">
-                Un sistema visual de piel sintética para ProwLab: obsidiana, neón y movimiento
-                preciso. Ocho siluetas anatómicas de PhyloPic y cinco micro-interacciones.
-                Cero píxeles rasterizados.
+              <p className="type-lead mt-6 text-ink-secondary">
+                Cinco micro-interacciones y ocho siluetas anatómicas de PhyloPic.
+                Estados, medidas y licencias sobre una superficie de instrumento.
               </p>
-
-              <div className="mt-8 flex flex-wrap gap-2">
-                {[
-                  '05 efectos en vivo',
-                  '08 siluetas PhyloPic',
-                  '100% SVG / CSS',
-                  '0 rásters',
-                ].map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border border-pure-white/10 bg-pure-white/[0.03] px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-
-              <p className="mt-8 font-mono text-[10px] text-pure-white/45">
-                signed_by <span className="ml-2 text-ultraviolet">prow_ag</span>
+              <p className="type-meta mt-6 text-ink-meta-text">
+                Edición 005 / 2026 · build 005 · 0 rásters
               </p>
             </div>
 
-            <aside className="relative">
-              <div className="relative overflow-hidden rounded-3xl border border-neon-mint/20 bg-obsidian/80 p-5 shadow-[0_30px_80px_-40px_rgba(0,220,130,0.45)] backdrop-blur-xl">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 200 200"
-                  className="pointer-events-none absolute -top-14 -right-14 size-48 text-neon-mint/15"
-                >
-                  <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" strokeWidth="1" />
-                  <circle cx="100" cy="100" r="48" fill="none" stroke="currentColor" strokeWidth="1" />
-                  <path d="M100 4v192M4 100h192" fill="none" stroke="currentColor" strokeWidth="1" />
-                </svg>
-
-                <div className="relative flex items-center justify-between border-b border-pure-white/10 pb-4">
-                  <div className="flex gap-1.5" aria-hidden="true">
-                    <span className="size-2 rounded-full bg-ultraviolet/70" />
-                    <span className="size-2 rounded-full bg-pure-white/25" />
-                    <span className="size-2 rounded-full bg-neon-mint/70" />
+            <aside className="lg:col-span-5 lg:col-start-8">
+              <dl className="m-0 border-t border-[color:var(--hairline-strong)]">
+                {SPEC_SHEET.map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-4 border-b border-[color:var(--hairline)] py-3"
+                  >
+                    <dt className="type-meta text-ink-meta-text">{key}</dt>
+                    <dd className="type-mono text-xs text-ink-secondary">{value}</dd>
                   </div>
-                  <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-pure-white/45">
-                    system.spec
-                  </p>
-                </div>
-
-                <dl className="relative mt-5 space-y-3 font-mono text-[10px]">
-                  {[
-                    ['theme', 'escama-cyber'],
-                    ['runtime', 'anime.js v5'],
-                    ['fauna', 'phylopic / local'],
-                    ['policy', 'zero-raster'],
-                    ['motion', 'reduced-safe'],
-                  ].map(([key, value]) => (
-                    <div key={key} className="flex items-center justify-between gap-4">
-                      <dt className="text-pure-white/45">{key}</dt>
-                      <dd className="text-pure-white/75">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <div className="relative mt-6 flex items-end justify-between border-t border-pure-white/10 pt-4">
-                  <div>
-                    <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-pure-white/45">
-                      build
-                    </p>
-                    <p className="mt-1 font-mono text-[10px] text-neon-mint">005 / phylopic</p>
-                  </div>
-                  <p className="font-display text-2xl font-medium tracking-[-0.03em] text-ultraviolet">
-                    prow_ag
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between rounded-2xl border border-pure-white/10 bg-petrol-green/20 px-4 py-3 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45">
-                <span>Render</span>
-                <span className="text-neon-mint">SVG / CSS / JS</span>
-              </div>
+                ))}
+              </dl>
             </aside>
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="tokens-title" className="border-b border-pure-white/10 py-14">
+        <section
+          aria-labelledby="tokens-title"
+          className="border-b border-[color:var(--hairline)] py-12 lg:py-16"
+        >
+          <div className="editorial-container">
             <SectionIntro
               id="tokens-title"
               index="01"
               kicker="Tema"
-              title="Tokens Escama Cyber"
-              meta="Tailwind 4 · @theme"
+              title="Tokens"
+              meta="85 / 12 / 3 · reglas de 1 px"
             />
 
-            <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
-              {COLOR_TOKENS.map((token) => (
-                <li
-                  key={token.name}
-                  className="overflow-hidden rounded-2xl border border-pure-white/10 bg-obsidian/60"
-                >
+            <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-12">
+              <div>
+                <table className="w-full border-collapse text-left">
+                  <caption className="sr-only">Colores del sistema</caption>
+                  <thead>
+                    <tr className="border-b border-[color:var(--hairline)]">
+                      <th scope="col" className="type-label py-2 font-medium text-ink-meta-text">
+                        Color
+                      </th>
+                      <th scope="col" className="type-label py-2 font-medium text-ink-meta-text">
+                        Hex
+                      </th>
+                      <th scope="col" className="type-label py-2 font-medium text-ink-meta-text">
+                        Uso
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COLOR_TOKENS.map((token) => (
+                      <tr key={token.name} className="border-b border-[color:var(--hairline)]">
+                        <td className="py-3">
+                          <span className="flex items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              className="size-6 shrink-0 border border-[color:var(--hairline)]"
+                              style={{ backgroundColor: token.hex }}
+                            />
+                            <span className="type-mono text-xs text-ink-secondary">
+                              {token.name}
+                            </span>
+                          </span>
+                        </td>
+                        <td className="type-mono py-3 text-xs text-ink-secondary">
+                          {token.hex}
+                        </td>
+                        <td className="type-meta py-3 text-ink-meta-text">{token.role}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="border-t border-[color:var(--hairline-strong)]">
+                {TYPE_TOKENS.map((token) => (
                   <div
-                    className="h-20 border-b border-pure-white/10"
-                    style={{ backgroundColor: token.hex }}
-                  />
-                  <div className="p-4">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-pure-white">
-                      {token.name}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[8px] text-pure-white/45">
-                      <span>{token.hex}</span>
-                      <span>{token.role}</span>
+                    key={token.role}
+                    className="border-b border-[color:var(--hairline)] py-4"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="type-label text-ink-meta-text">{token.role}</p>
+                      <p className="type-meta text-ink-meta-text">{token.family}</p>
                     </div>
+                    <p className={cn('mt-3', token.className)}>{token.sample}</p>
                   </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              {TYPE_TOKENS.map((token) => (
-                <div
-                  key={token.role}
-                  className="min-w-0 overflow-hidden rounded-2xl border border-pure-white/10 bg-petrol-green/15 p-5"
-                >
-                  <div className="flex items-center justify-between gap-3 font-mono text-[8px] uppercase tracking-[0.14em]">
-                    <span className="text-neon-mint">{token.role}</span>
-                    <span className="text-pure-white/45">{token.family}</span>
-                  </div>
-                  <p className={cn('mt-5 truncate text-pure-white', token.className)}>
-                    {token.sample}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section id="effects" aria-labelledby="effects-title" className="scroll-mt-8 py-14">
+        <section
+          id="effects"
+          aria-labelledby="effects-title"
+          className="scroll-mt-8 border-b border-[color:var(--hairline)] py-12 lg:py-16"
+        >
+          <div className="editorial-container">
             <SectionIntro
               id="effects-title"
               index="02"
               kicker="Effect rack"
-              title="Cinco efectos en vivo"
-              meta="Hover · click · focus"
+              title="Cinco efectos"
+              meta="hover · clic · foco"
             />
 
-            <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
-              <EffectCard
+            <div className="mt-8 grid gap-px border-y border-[color:var(--hairline)] bg-[color:var(--hairline)] md:grid-cols-2">
+              <EffectBlock
                 index="01"
                 name="Liquid Fill"
                 trigger="Hover / focus"
-                description="Dos crestas senoidales desfasadas suben con una curva orgánica de 520 ms. El cuerpo violeta profundo conserva el texto en contraste AA."
-                className="xl:col-span-2"
+                description="Dos crestas senoidales desfasadas ascienden en 520 ms y salen en 380 ms. El texto se mantiene en tinta y la cresta dibuja un trazo violeta de 1 px."
               >
-                <div className="flex w-full flex-col items-center gap-4 rounded-2xl border border-dashed border-pure-white/10 bg-obsidian/40 px-4 py-10">
-                  <LiquidFill className="w-full max-w-xs">Iniciar inmersión</LiquidFill>
-                  <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45">
-                    hover · focus · release
+                <div className="flex w-full flex-col items-center gap-3 border border-[color:var(--hairline)] bg-obsidian px-4 py-8">
+                  <LiquidFill className="w-full max-w-xs">Explorar el catálogo</LiquidFill>
+                  <p className="type-meta text-ink-meta-text">
+                    Subida 520 ms · salida 380 ms
                   </p>
                 </div>
-              </EffectCard>
+              </EffectBlock>
 
-              <GlowBorder glowColor={glowColor} className="min-h-[23rem] xl:col-span-2">
-                <div className="flex h-full min-h-[23rem] flex-col p-6">
-                  <EffectHeader
-                    index="02"
-                    name="Glow Border"
-                    trigger="Pointer move"
-                    description="El borde de 1px y el aura siguen el cursor con interpolación rAF. En táctil, el glow queda centrado y visible."
-                  />
-                  <div className="mt-auto flex flex-col gap-3 pt-8">
+              <EffectBlock
+                index="02"
+                name="Glow Border"
+                trigger="Pointer move"
+                description="El hairline en reposo y un aura de 240 px al 6% que sigue al puntero. En táctil o reduced motion no se crea ningún frame."
+              >
+                <GlowBorder glowColor={glowColor} className="w-full p-4">
+                  <p className="type-label text-ink-meta-text">Fila de prueba</p>
+                  <p className="type-body mt-3 text-ink-secondary">
+                    Mueve el puntero sobre la fila. El aura de 240 px vive solo en la
+                    interacción.
+                  </p>
+                  <div className="mt-6">
                     <SegmentedControl
-                      label="Glow"
+                      label="Aura"
                       value={glowColor}
                       onChange={setGlowColor}
                       options={[
                         { label: 'Mint', value: 'mint' },
-                        { label: 'Purple', value: 'purple' },
+                        { label: 'Violeta', value: 'purple' },
                       ]}
                     />
-                    <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
-                      --mouse-x / --mouse-y
-                    </p>
                   </div>
-                </div>
-              </GlowBorder>
+                </GlowBorder>
+              </EffectBlock>
 
-              <EffectCard
+              <EffectBlock
                 index="03"
                 name="Shine"
                 trigger="Hover / pulse"
-                description="Un haz estrecho de 18% con blur contenido y mezcla screen cruza la superficie en 0.62 s. El pulso automático descansa entre barridos."
-                className="xl:col-span-2"
+                description="Un haz de 18% cruza la superficie en 620 ms y se apaga al terminar. El pulso automático solo existe en este banco de pruebas."
               >
                 <div className="w-full">
-                  <Shine autoPulse={shinePulse} className="w-full bg-obsidian/50">
-                    <div className="flex items-center justify-between gap-4 p-5">
-                      <div>
-                        <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-neon-mint">
-                          Sweep surface
-                        </p>
-                        <p className="mt-2 font-display text-xl font-medium tracking-[-0.02em]">
-                          Pasa el cursor
-                        </p>
-                      </div>
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        className="size-5 text-pure-white/45"
-                        fill="none"
-                      >
-                        <path
-                          d="M5 12h14M13 6l6 6-6 6"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                  <Shine autoPulse={shinePulse} className="w-full">
+                    <div className="border border-[color:var(--hairline)] bg-obsidian p-5">
+                      <p className="type-label text-ink-meta-text">Superficie de barrido</p>
+                      <p className="type-title-2 mt-2 text-ink">Pasa el cursor</p>
+                      <p className="type-meta mt-2 text-ink-meta-text">
+                        Haz de 18% · 620 ms · un barrido
+                      </p>
                     </div>
                   </Shine>
 
-                  <div className="mt-4 flex items-center justify-between gap-3">
-                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45">
-                      Pulso automático
-                    </span>
+                  <div className="mt-4 flex items-center justify-between gap-4">
+                    <span className="type-meta text-ink-meta-text">Pulso automático</span>
                     <Switch
                       checked={shinePulse}
                       onChange={setShinePulse}
@@ -556,39 +438,38 @@ export function SandboxView() {
                     />
                   </div>
                 </div>
-              </EffectCard>
+              </EffectBlock>
 
-              <EffectCard
+              <EffectBlock
                 index="04"
                 name="Ripple"
-                trigger="Click / keyboard"
-                description="Relleno radial y aro fino desde el punto exacto del clic. Se expande en 520 ms, se desvanece sin cortes y se elimina del DOM."
-                className="xl:col-span-3"
+                trigger="Clic / teclado"
+                description="Relleno radial del 18% máximo y aro de 1 px desde el punto exacto. La capa se recorta y los nodos se eliminan al terminar."
               >
-                <div className="flex w-full flex-col items-center gap-5">
-                  <Ripple rippleColor={rippleColor} className="max-w-sm">
+                <div className="flex w-full flex-col items-center gap-4">
+                  <Ripple rippleColor={rippleColor} className="w-full max-w-sm">
                     Haz clic en cualquier punto
                   </Ripple>
                   <SegmentedControl
-                    label="Ripple"
+                    label="Onda"
                     value={rippleColor}
                     onChange={setRippleColor}
                     options={[
-                      { label: 'Purple', value: 'purple' },
                       { label: 'Mint', value: 'mint' },
+                      { label: 'Violeta', value: 'purple' },
                     ]}
                   />
                 </div>
-              </EffectCard>
+              </EffectBlock>
 
-              <EffectCard
+              <EffectBlock
                 index="05"
                 name="Morph to Loader"
-                trigger="Click"
-                description="El botón se contrae a 56px, carga 1.2 s y se expande a una píldora de éxito centrada. El wrapper reserva altura: cero CLS."
-                className="xl:col-span-3"
+                trigger="Clic"
+                description="El botón se contrae a 56 px, carga 1.2 s y resuelve en una píldora de éxito. El wrapper reserva 56 px y el panel del cierre 144 px: cero CLS."
+                className="md:col-span-2"
               >
-                <div className="flex w-full flex-col items-center gap-5">
+                <div className="flex w-full flex-col items-center gap-4">
                   <MorphToLoader
                     key={morphKey}
                     successLabel="Listo para explorar"
@@ -597,145 +478,118 @@ export function SandboxView() {
                     Procesar espécimen
                   </MorphToLoader>
 
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45">
-                      estado
-                    </span>
-                    <span
-                      className={cn(
-                        'rounded-full border px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em]',
-                        morphStatus === 'success'
-                          ? 'border-neon-mint/30 bg-neon-mint/10 text-neon-mint'
-                          : morphStatus === 'loading'
-                            ? 'border-ultraviolet/30 bg-ultraviolet/10 text-ultraviolet'
-                            : 'border-pure-white/10 bg-pure-white/[0.03] text-pure-white/40',
-                      )}
-                    >
-                      {STATUS_LABEL[morphStatus]}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-center gap-4">
+                    <p className="type-meta text-ink-meta-text">
+                      estado <span className="text-ink">{STATUS_LABEL[morphStatus]}</span>
+                    </p>
                     <button
                       type="button"
                       onClick={resetMorph}
-                      className="rounded-full border border-pure-white/10 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45 transition-[color,border-color,scale] duration-150 ease-out-strong hover:border-pure-white/25 hover:text-pure-white active:scale-[0.97]"
+                      className="inline-flex min-h-11 items-center rounded-xs border border-[color:var(--hairline-strong)] px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary transition-colors hover:text-ink"
                     >
-                      Reset
+                      Reiniciar
                     </button>
                   </div>
 
-                  <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
-                    success → click para reiniciar
+                  <p className="type-meta text-ink-meta-text">
+                    El botón no se mueve; el wrapper mantiene la altura.
                   </p>
                 </div>
-              </EffectCard>
+              </EffectBlock>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section
-            id="fauna"
-            aria-labelledby="fauna-title"
-            className="scroll-mt-8 border-t border-pure-white/10 py-14"
-          >
+        <section
+          id="fauna"
+          aria-labelledby="fauna-title"
+          className="scroll-mt-8 py-12 lg:py-16"
+        >
+          <div className="editorial-container">
             <SectionIntro
               id="fauna-title"
               index="03"
-              kicker="PhyloPic fauna"
+              kicker="PhyloPic"
               title="Ocho siluetas anatómicas"
-              meta="CC0 / CC BY · SVGO"
+              meta="CC0 1.0 / CC BY 4.0"
             />
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              {['vectorFile · SVG', '08 especies', '08 autores', '0 rásters'].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-pure-white/10 bg-pure-white/[0.03] px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/45"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-neon-mint">
-                  Galería completa
-                </p>
-                <h3 className="mt-2 font-display text-2xl font-medium tracking-[-0.03em]">
-                  Anatomía real, dirección de arte propia
-                </h3>
-              </div>
-              <p className="max-w-md text-xs leading-5 text-pure-white/45">
-                Cada SVG se descargó desde <span className="text-pure-white/70">vectorFile</span>,
-                se optimizó con SVGO y se registró con UUID, atribución, licencia y URL de
-                origen.
-              </p>
-            </div>
-
-            <div
-              ref={galleryRef}
-              className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <ul className="catalog-rows mt-8">
               {PHYLOPIC_ASSETS.map((asset, index) => (
-                <Shine
+                <li
                   key={asset.slug}
-                  className="h-full bg-petrol-green/10"
+                  className="grid grid-cols-[2rem_3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[2rem_4rem_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.6fr)]"
                 >
-                  <article className="group flex h-full flex-col p-4">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[8px] uppercase tracking-[0.14em]">
-                      <span className="text-neon-mint">
-                        PHYLO / {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-pure-white/40">SVG local</span>
-                    </div>
+                  <span className="type-meta text-ink-meta-text">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
 
-                    <div className="mt-4 flex items-baseline justify-between gap-2">
-                      <h4 className="font-display text-lg font-medium tracking-[-0.02em]">
-                        {asset.commonName}
-                      </h4>
-                      <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-pure-white/25">
-                        {asset.license.name}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 font-mono text-[9px] text-pure-white/40 italic">
+                  <PhyloPicSilhouette
+                    asset={asset}
+                    alt=""
+                    tone="chrome"
+                    variant="duotone"
+                    revealDelay={index * 30}
+                    stageClassName="aspect-[5/4] w-14"
+                  />
+
+                  <div className="min-w-0">
+                    <a
+                      href={asset.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="scientific-name inline-flex min-h-11 items-center transition-colors hover:text-ink"
+                    >
                       {asset.scientificName}
-                    </p>
+                    </a>
+                    <p className="type-meta text-ink-meta-text">{asset.commonName}</p>
+                  </div>
 
-                    <PhyloPicSilhouette
-                      asset={asset}
-                      alt=""
-                      tone={TONES[index % TONES.length]}
-                      reveal={inView}
-                      revealDelay={index * 42 + (index % 2) * 16}
-                      interactive
-                      showAttribution
-                      className="mt-3 flex-1"
-                      stageClassName="aspect-[5/3]"
-                    />
-                  </article>
-                </Shine>
+                  <p className="type-meta col-start-3 text-ink-meta-text sm:col-start-auto">
+                    {asset.attribution}
+                  </p>
+                  <p className="type-meta col-start-3 text-ink-meta-text sm:col-start-auto">
+                    {asset.license.name}
+                  </p>
+                  <a
+                    href={asset.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="type-meta col-start-3 inline-flex min-h-11 items-center text-ink-secondary transition-colors hover:text-mint sm:col-start-auto"
+                  >
+                    Origen
+                    <span aria-hidden="true" className="ml-1">
+                      ↗
+                    </span>
+                  </a>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            <p className="mt-4 font-mono text-[8px] uppercase tracking-[0.14em] text-pure-white/40">
-              Atribución y licencia enlazadas bajo cada silueta · PhyloPic API v2 ·{' '}
+            <p className="type-meta mt-4 text-ink-meta-text">
+              Atribución, licencia y origen enlazados en cada fila ·{' '}
               <a
                 href="https://www.phylopic.org/"
                 target="_blank"
                 rel="noreferrer"
-                className="text-neon-mint/70 transition-colors hover:text-neon-mint"
+                className="inline-flex min-h-11 items-center text-ink-secondary transition-colors hover:text-mint"
               >
-                phylopic.org ↗
+                phylopic.org
+                <span aria-hidden="true" className="ml-1">
+                  ↗
+                </span>
               </a>
             </p>
-          </section>
-        </main>
+          </div>
+        </section>
+      </main>
 
-        <footer className="flex flex-col justify-between gap-3 border-t border-pure-white/10 py-8 font-mono text-[8px] uppercase tracking-[0.16em] text-pure-white/45 sm:flex-row">
-          <p>ProwLab · PhyloPic Sandbox · Build 005</p>
-          <p>
-            Signed by <span className="text-ultraviolet">prow_ag</span> · 0 rásters
-          </p>
-        </footer>
-      </div>
+      <footer className="border-t border-[color:var(--hairline)] py-8">
+        <div className="editorial-container flex flex-col justify-between gap-3 font-mono text-[11px] leading-[1.45] text-ink-meta-text sm:flex-row">
+          <p>ProwLab / Sandbox / 0 rásters</p>
+          <p>React 19 · Tailwind 4 · Anime.js 5</p>
+        </div>
+      </footer>
     </div>
   )
 }

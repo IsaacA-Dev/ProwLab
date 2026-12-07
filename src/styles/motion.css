@@ -1,0 +1,547 @@
+/* ==========================================================================
+   ProwLab · Movimiento y scroll-craft
+   §7 del DESIGN_SPEC · criterio Emil Kowalski + scroll-craft
+   --------------------------------------------------------------------------
+   Arquitectura
+   1. CSS Scroll-Driven Animations para todo lo continuo:
+      - `scroll(root block)` para navbar, progreso y los dos planos del Hero.
+      - `view()` con timelines nombradas por escena para las láminas, el raíl de
+        pasos y la regla de cierre.
+      - `scroll-timeline` del propio rail horizontal para su borde y progreso.
+   2. IntersectionObserver (useInView → `data-inview`) para los estados
+      discretos: los reveals `.sc-reveal`. Sin listeners de `scroll`.
+   3. Cero rAF en reposo. Anime.js y el único rAF permitido (GlowBorder) no
+      viven aquí; este archivo no crea bucles ni observadores.
+   4. Capas aisladas: el plano de scroll nunca es el nodo que Anime.js anima.
+      El scroll toca `.sc-hero-*`, `.sc-problem-art`, `.phylopic-stage`
+      (`.phylopic-scroll-plane`) y `.sc-step-rail__fill`; el pulso y el reveal
+      de la silueta tocan `.phylopic-motion`.
+   5. Sin `animation-timeline`, todo queda en su estado final legible. Solo se
+      ocultan los adornos de progreso (barra de lectura, bordes y progreso del
+      rail, relleno del raíl de pasos); el contenido nunca.
+   ========================================================================== */
+
+/* ── Tokens de movimiento · fuente de verdad de curvas y duraciones ─────── */
+:root {
+  --dur-instant: 140ms;
+  --dur-quick: 180ms;
+  --dur-control: 200ms;
+  --dur-enter: 420ms;
+  --dur-reveal: 520ms;
+  --dur-liquid: 520ms;
+  --dur-liquid-exit: 380ms;
+  --dur-morph: 480ms;
+  --dur-morph-exit: 300ms;
+  --dur-ripple: 520ms;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-linear: linear;
+  --ease-out-strong: var(--ease-out);
+  --ease-in-out-strong: var(--ease-in-out);
+
+  /* Reveals editoriales: cada sección ajusta duración y desplazamiento. */
+  --sc-duration: 460ms;
+  --sc-shift: 12px;
+  --sc-delay: 0ms;
+}
+
+/* ── Navbar: superficie opaca y línea de lectura ────────────────────────── */
+/* Estado estático: superficie visible y progreso fuera. Sin timelines, la
+   navbar sigue siendo legible desde el primer píxel. */
+.sc-nav-surface {
+  opacity: 1;
+}
+
+.sc-progress {
+  display: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* ── Planos de escena: timelines nombradas ──────────────────────────────── */
+/* La timeline se declara en la sección; sus descendientes la consumen. */
+.scene-problem,
+.scene-benefits,
+.scene-how-it-works,
+.scene-final {
+  view-timeline-axis: block;
+}
+
+.scene-problem {
+  view-timeline-name: --scene-problem;
+}
+
+.scene-benefits {
+  view-timeline-name: --scene-benefits;
+}
+
+.scene-how-it-works {
+  view-timeline-name: --scene-how-it-works;
+}
+
+.scene-final {
+  position: relative;
+  view-timeline-name: --scene-final;
+}
+
+/* ── Escenario editorial anclado ────────────────────────────────────────── */
+/* Sticky solo en desktop; en reduced motion vuelve al flujo. */
+@media (min-width: 1024px) {
+  .sc-pin {
+    position: sticky;
+    top: 112px;
+    align-self: start;
+  }
+}
+
+/* ── Rail horizontal del catálogo ───────────────────────────────────────── */
+/* El shell da alcance a la timeline del scroller, que es su hermano. */
+.sc-rail-shell {
+  timeline-scope: --sc-rail;
+}
+
+.sc-rail {
+  scroll-timeline-name: --sc-rail;
+  scroll-timeline-axis: inline;
+}
+
+/* Adornos del rail: ocultos hasta que exista una timeline real. */
+.sc-rail-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: none;
+  width: 24px;
+  pointer-events: none;
+}
+
+.sc-rail-edge--left {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    var(--color-obsidian) 0%,
+    color-mix(in srgb, var(--color-obsidian) 78%, transparent) 52%,
+    transparent 100%
+  );
+}
+
+.sc-rail-edge--right {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    var(--color-obsidian) 0%,
+    color-mix(in srgb, var(--color-obsidian) 78%, transparent) 52%,
+    transparent 100%
+  );
+}
+
+.sc-rail-progress {
+  display: none;
+  height: 1px;
+  overflow: hidden;
+  background: var(--hairline);
+  transform-origin: 0 50%;
+}
+
+.sc-rail-progress__fill {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: var(--color-mint);
+}
+
+/* Corriente de lectura de HowItWorks: reposo invisible sin timeline. */
+.sc-step-rail__fill {
+  display: none;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+
+/* ── Reveals de entrada · IO + animation, nunca scroll-scrub ────────────── */
+/* Base visible: si el JS o el observer no llegan, el contenido se lee. */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-reveal {
+    animation-name: sc-reveal;
+    animation-duration: var(--sc-duration, 460ms);
+    animation-timing-function: var(--ease-out-strong);
+    animation-delay: var(--sc-delay, 0ms);
+    animation-fill-mode: both;
+    animation-play-state: paused;
+  }
+
+  .sc-reveal[data-inview] {
+    animation-play-state: running;
+  }
+}
+
+/* Duración y desplazamiento por sección · §7.3, con stagger ya inline. */
+#social-proof dl .sc-reveal {
+  --sc-duration: 480ms;
+  --sc-shift: 10px;
+}
+
+#social-proof ol .sc-reveal {
+  --sc-duration: 420ms;
+  --sc-shift: 8px;
+}
+
+#problem ol .sc-reveal {
+  --sc-duration: 460ms;
+  --sc-shift: 12px;
+}
+
+#benefits .sc-reveal {
+  --sc-duration: 440ms;
+  --sc-shift: 10px;
+}
+
+#faq .sc-reveal {
+  --sc-duration: 420ms;
+  --sc-shift: 8px;
+}
+
+/* ── Keyframes ──────────────────────────────────────────────────────────── */
+@keyframes sc-nav-surface {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sc-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sc-hero-copy {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0.84;
+    transform: translate3d(0, -16px, 0);
+  }
+}
+
+@keyframes sc-hero-art {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0.92;
+    transform: translate3d(0, 20px, 0) scale(0.992);
+  }
+}
+
+@keyframes sc-problem-plate {
+  from {
+    transform: translate3d(0, -6px, 0) scale(1.002);
+  }
+
+  to {
+    transform: translate3d(0, 10px, 0) scale(1.006);
+  }
+}
+
+@keyframes sc-benefits-plate {
+  from {
+    transform: translate3d(0, -4px, 0) scale(1.002);
+  }
+
+  to {
+    transform: translate3d(0, 8px, 0) scale(1.005);
+  }
+}
+
+@keyframes sc-how-plate {
+  from {
+    transform: translate3d(0, -4px, 0);
+  }
+
+  to {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+/* Parallax genérico: amplitud total = --phylopic-drift (máx. 14px). */
+@keyframes sc-phylopic-drift {
+  from {
+    transform: translate3d(0, calc(var(--phylopic-drift, 0px) * -0.5), 0);
+  }
+
+  to {
+    transform: translate3d(0, calc(var(--phylopic-drift, 0px) * 0.5), 0);
+  }
+}
+
+@keyframes sc-step-fill {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Convergencia del cierre: 1 px que se asienta, sin aura ni marca de agua. */
+@keyframes sc-final-rule {
+  from {
+    opacity: 0.5;
+    transform: scaleX(0.96);
+  }
+
+  to {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sc-rail-edge-left {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sc-rail-edge-right {
+  0% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sc-rail-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sc-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--sc-shift, 12px), 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ── Scroll-driven · barra, superficie y planos del Hero ─────────────────── */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-nav-surface {
+      animation: sc-nav-surface linear both;
+      animation-duration: 1s;
+      animation-timeline: scroll(root block);
+      animation-range: 0 64px;
+    }
+
+    .sc-progress {
+      display: block;
+      animation: sc-progress linear both;
+      animation-duration: 1s;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Hero: la portada se separa en dos planos al abandonar el fold. */
+    .sc-hero-copy {
+      animation: sc-hero-copy linear both;
+      animation-duration: 1s;
+      animation-timeline: scroll(root block);
+      animation-range: 0 55vh;
+    }
+
+    .sc-hero-art {
+      animation: sc-hero-art linear both;
+      animation-duration: 1s;
+      animation-timeline: scroll(root block);
+      animation-range: 0 55vh;
+    }
+  }
+}
+
+/* ── Scroll-driven · escenas, láminas, raíl de pasos y cierre ────────────── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Parallax de espécimen fuera de las escenas con coreografía propia. */
+    .phylopic-scroll-plane {
+      animation: sc-phylopic-drift linear both;
+      animation-duration: 1s;
+      animation-timeline: view();
+      animation-range: cover 8% cover 92%;
+    }
+
+    /* Problem: un solo plano en movimiento; el parallax genérico se apaga
+       para no sumar dos desplazamientos sobre la misma lámina. */
+    .scene-problem .phylopic-scroll-plane {
+      animation: none;
+      transform: none;
+    }
+
+    .sc-problem-art {
+      animation: sc-problem-plate linear both;
+      animation-duration: 1s;
+      animation-timeline: --scene-problem;
+      animation-range: cover 12% cover 86%;
+    }
+
+    /* Benefits: la lámina del camaleón respira con el bento. */
+    .scene-benefits .phylopic-scroll-plane {
+      animation: sc-benefits-plate linear both;
+      animation-duration: 1s;
+      animation-timeline: --scene-benefits;
+      animation-range: cover 12% cover 88%;
+    }
+
+    /* HowItWorks: la lámina acompaña el índice sin competir con el clic. */
+    .scene-how-it-works .phylopic-scroll-plane {
+      animation: sc-how-plate linear both;
+      animation-duration: 1s;
+      animation-timeline: --scene-how-it-works;
+      animation-range: cover 12% cover 88%;
+    }
+
+    /* Raíl de pasos: el relleno de 1 px avanza con el recorrido vertical. */
+    .sc-step-rail__fill {
+      display: block;
+      animation: sc-step-fill linear both;
+      animation-duration: 1s;
+      animation-timeline: --scene-how-it-works;
+      animation-range: cover 18% cover 88%;
+    }
+
+    /* Cierre: la regla superior converge; el borde nativo se retira solo
+       cuando la animación existe, para conservar el fallback estático. */
+    .scene-final {
+      border-top-color: transparent;
+    }
+
+    .scene-final::before {
+      position: absolute;
+      top: -1px;
+      inset-inline: 0;
+      height: 1px;
+      content: '';
+      background: var(--hairline);
+      transform-origin: 50% 0;
+      animation: sc-final-rule linear both;
+      animation-duration: 1s;
+      animation-timeline: --scene-final;
+      animation-range: cover 20% cover 76%;
+    }
+
+    /* Rail horizontal: bordes de affordance y barra de progreso real. */
+    .sc-rail-edge {
+      display: block;
+    }
+
+    .sc-rail-edge--left {
+      animation: sc-rail-edge-left linear both;
+      animation-duration: 1s;
+      animation-timeline: --sc-rail;
+    }
+
+    .sc-rail-edge--right {
+      animation: sc-rail-edge-right linear both;
+      animation-duration: 1s;
+      animation-timeline: --sc-rail;
+    }
+
+    .sc-rail-progress {
+      display: block;
+    }
+
+    .sc-rail-progress__fill {
+      animation: sc-rail-progress linear both;
+      animation-duration: 1s;
+      animation-timeline: --sc-rail;
+    }
+  }
+}
+
+/* El rail solo muestra adornos mientras es scroll horizontal real. */
+@media (min-width: 1024px) {
+  .sc-rail-edge,
+  .sc-rail-progress {
+    display: none;
+  }
+}
+
+/* En pantallas pequeñas el recorrido es vertical y sobrio: sin parallax de
+   escena. El Hero conserva su separación de planos, ya por debajo del fold. */
+@media (max-width: 1023px) {
+  .sc-problem-art,
+  .phylopic-scroll-plane,
+  .scene-benefits .phylopic-scroll-plane,
+  .scene-how-it-works .phylopic-scroll-plane {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ── Reduced motion: página estática, completa y navegable ───────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .sc-pin {
+    position: static;
+  }
+
+  .sc-progress,
+  .sc-rail-edge,
+  .sc-rail-progress,
+  .sc-step-rail__fill {
+    display: none !important;
+  }
+
+  .sc-nav-surface {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .sc-hero-copy,
+  .sc-hero-art,
+  .sc-problem-art,
+  .phylopic-scroll-plane,
+  .scene-final {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .sc-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

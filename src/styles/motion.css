@@ -104,6 +104,7 @@
 .sc-rail {
   scroll-timeline-name: --sc-rail;
   scroll-timeline-axis: inline;
+  scroll-padding-inline: 1.25rem;
 }
 
 /* Adornos del rail: ocultos hasta que exista una timeline real. */
